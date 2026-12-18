@@ -71,8 +71,8 @@ fi
 
 if [ -z "$SRC" ]; then
   case "$REPO_URL" in
-    *sanjesh77*)
-      echo "Error: replace sanjesh77 with the GitHub repository owner before remote install (or set OLYMPUS_REPO_URL)." >&2
+    *__OWNER__*)
+      echo "Error: replace __OWNER__ with the GitHub repository owner before remote install (or set OLYMPUS_REPO_URL)." >&2
       exit 2
       ;;
   esac

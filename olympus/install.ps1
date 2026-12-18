@@ -132,8 +132,8 @@ if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "skins"))) {
 
 try {
   if (-not $Src) {
-    if ($RepoUrl -like "*sanjesh77*") {
-      throw "Replace sanjesh77 with the GitHub repository owner before remote install (or set OLYMPUS_REPO_URL)."
+    if ($RepoUrl -like "*__OWNER__*") {
+      throw "Replace __OWNER__ with the GitHub repository owner before remote install (or set OLYMPUS_REPO_URL)."
     }
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
       throw "git is required for remote installation."
