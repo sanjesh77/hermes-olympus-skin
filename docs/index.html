@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes Olympus — golden winged-cat skin for Hermes Agent</title>
+<meta name="description" content="Warm TrueColor skin pack for Hermes Agent: the Olympus skin, 16 feline sounds, Kitty palette, goodbye art. One-command install.">
+<style>
+  :root{--bg:#14110E;--bg2:#17110C;--gold:#FFD76A;--gold2:#D4A442;--pink:#FF9EBB;--teal:#5EEAD4;--ink:#FFF5E4;--dim:#B89F7D;--card:#1D1712;--line:#4A3A28}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{background:radial-gradient(900px 420px at 50% -80px,#57401E55,transparent),var(--bg2);text-align:center;padding:56px 20px 40px;border-bottom:1px solid var(--line)}
+  header img.hero{width:210px;max-width:55vw}
+  h1{font-size:clamp(32px,6vw,54px);margin:14px 0 6px;color:var(--gold);letter-spacing:.5px}
+  .sub{color:var(--dim);max-width:640px;margin:0 auto}
+  main{max-width:920px;margin:0 auto;padding:28px 20px 70px}
+  .install{background:var(--card);border:1px solid var(--gold2);border-radius:14px;padding:20px 22px;margin:26px 0}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tab{background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-weight:600;cursor:pointer;margin-top:0}
+  .tab.active{background:var(--gold);color:#14110E;border-color:var(--gold)}
+  .install code.cmd{display:block;background:#0D0A07;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--teal);overflow-x:auto;white-space:nowrap;font-size:14.5px}
+  button.copy{background:var(--gold);color:#14110E;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;margin-top:12px}
+  button.copy:active{transform:translateY(1px)} .copied{color:var(--teal);font-size:13px;margin-left:10px}
+  h2{color:var(--gold);margin-top:44px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left} th{background:var(--card);color:var(--gold)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:18px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card img{width:100%;border-radius:8px} .card h3{margin:10px 0 4px;color:var(--pink)}
+  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  code{color:var(--gold)} footer{text-align:center;color:var(--dim);padding:26px;border-top:1px solid var(--line);font-size:14px}
+  a{color:var(--teal)} .faces{color:var(--pink);font-size:20px}
+</style>
+</head>
+<body>
+<header>
+  <img class="hero" src="assets/hermes-olympus-cat.png" alt="Winged cat hero">
+  <h1>Hermes Olympus</h1>
+  <p class="sub">A golden winged-cat skin for <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> — warm TrueColor chrome, laurel branding, a 16-sound feline pack, sleeping-cat goodbye art. Silent-safe everywhere else.</p>
+  <p class="faces">(=^･ω･^=)✦ &nbsp;(=✧ω✧=)⚡ &nbsp;(^･o･^=)♡</p>
+</header>
+<main>
+  <section class="install">
+    <h2 style="margin-top:0;border:0">Install — one command</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab active" type="button" data-os="unix">Linux / macOS / WSL</button>
+      <button class="tab" type="button" data-os="win">Windows (PowerShell)</button>
+    </div>
+    <code class="cmd" id="cmd">curl -fsSL https://raw.githubusercontent.com/sanjesh77/hermes-olympus-skin/main/olympus/install.sh | bash</code>
+    <button class="copy" id="copy" type="button">Copy install command</button><span class="copied" id="copied"></span>
+    <p>Installs the Olympus skin + art/sounds + Kitty palette, backs up existing modified config files, patches a Hermes checkout for full effects (with clean rollback on version drift), and activates <code>hermes-olympus</code>. <code>--no-core</code> = colours only · <code>--no-kitty</code> = skip palette · <code>--dry-run</code> previews.</p>
+  </section>
+
+  <h2>The skin</h2>
+  <table>
+    <tr><th></th><th>hermes-olympus</th></tr>
+    <tr><td>Palette</td><td>warm gold chrome on #17110C, distinct tool/thinking/diff/syntax tints + light mode + Desktop customCSS</td></tr>
+    <tr><td>Art</td><td>cat + laurel logo + sleeping-cat goodbye</td></tr>
+    <tr><td>Sounds</td><td>16 WAVs (15 on, purr off)</td></tr>
+  </table>
+
+  <h2>Art</h2>
+  <div class="grid">
+    <div class="card"><img src="assets/hermes-olympus-logo.png" alt="Golden laurel logo"><h3>Laurel logo</h3><p>Golden laurel banner mark, 1200×648.</p></div>
+    <div class="card"><img src="assets/hermes-olympus-cat.png" alt="Olympus cat"><h3>Olympus cat</h3><p>Winged messenger-cat hero, 805×900 transparent.</p></div>
+    <div class="card"><img src="assets/hermes-olympus-sleeping-cat.png" alt="Sleeping cat"><h3>Sleeping cat</h3><p>Sleeping goodbye graphic shown as Hermes exits.</p></div>
+  </div>
+
+  <h2>Sound pack — 16 WAVs</h2>
+  <p>44.1 kHz mono, non-blocking playback (pw-play → paplay → mpv → ffplay → aplay → afplay → winsound). When enabled, the 7.20 s purr loops while Hermes thinks and stops cleanly on finish, Ctrl+C, or exit. No player = silent no-op (set <code>HERMES_SKIN_SOUNDS=0</code> to mute anytime).</p>
+  <table>
+    <tr><th>Sound</th><th>Length</th><th>Sound</th><th>Length</th></tr>
+    <tr><td>welcome</td><td>0.90 s</td><td>approve</td><td>0.20 s</td></tr>
+    <tr><td>send</td><td>0.22 s</td><td>deny</td><td>0.20 s</td></tr>
+    <tr><td>done</td><td>0.36 s</td><td>clear</td><td>0.28 s</td></tr>
+    <tr><td>error</td><td>0.32 s</td><td>empty</td><td>0.16 s</td></tr>
+    <tr><td>help</td><td>0.24 s</td><td>paste</td><td>0.18 s</td></tr>
+    <tr><td>tab</td><td>0.04 s</td><td>interrupt</td><td>0.22 s</td></tr>
+    <tr><td>switch</td><td>0.24 s</td><td>sleep</td><td>1.60 s</td></tr>
+    <tr><td>session</td><td>0.30 s</td><td><strong>purr (loop)</strong></td><td>7.20 s</td></tr>
+  </table>
+
+  <h2>Kitty extras (optional)</h2>
+  <p>Matching palette ships in <code>olympus/kitty/</code> — add <code>include ~/.config/kitty/hermes-olympus.conf</code> to <code>kitty.conf</code> (also sets Kitty's terminal bell to <code>olympus-send.wav</code>).</p>
+
+  <h2>How it works</h2>
+  <p>Stock Hermes uses only colours/branding/customCSS from a skin YAML. The installer therefore also patches a Hermes git checkout by default (<code>~/.hermes/hermes-agent</code>, snapshot base <code>v1.0.6</code> / <code>bfc3c81caa</code>, per-file <code>--3way</code> fallback + automatic <code>ui-tui</code> rebuild) to add sounds + goodbye/banner images. Pip installs without a checkout get the colours-only tier. Skip patching with <code>--no-core</code>; uninstall with <code>bash olympus/uninstall.sh --revert-core</code> (or <code>pwsh olympus/uninstall.ps1 -RevertCore</code>).</p>
+</main>
+<footer>
+  MIT · fan-made community skin, not affiliated with Nous Research ·
+  purr: Mysid's public-domain “Purring cat.oga” (Wikimedia Commons) ·
+  <a href="https://github.com/sanjesh77/hermes-olympus-skin">Source on GitHub</a>
+</footer>
+<script>
+  const cmds = {
+    unix: 'curl -fsSL https://raw.githubusercontent.com/sanjesh77/hermes-olympus-skin/main/olympus/install.sh | bash',
+    win: 'irm https://raw.githubusercontent.com/sanjesh77/hermes-olympus-skin/main/olympus/install.ps1 | iex'
+  };
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('cmd').textContent = cmds[btn.dataset.os];
+      document.getElementById('copied').textContent = '';
+    });
+  });
+  document.getElementById('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('cmd').textContent.trim());
+      document.getElementById('copied').textContent = 'copied (=^･ω･^=)'; }
+    catch (e) { document.getElementById('copied').textContent = 'select the text above to copy'; }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1876 @@
+diff --git a/apps/shared/src/gateway-contract.generated.ts b/apps/shared/src/gateway-contract.generated.ts
+index b3ddb7175b..49aef970bc 100644
+--- a/apps/shared/src/gateway-contract.generated.ts
++++ b/apps/shared/src/gateway-contract.generated.ts
+@@ -5394,6 +5394,12 @@ export interface SkinPayload {
+   branding?: Record<string, string>
+   banner_logo?: string
+   banner_hero?: string
++  banner_logo_image?: string
++  banner_logo_cols?: number
++  banner_logo_rows?: number
++  banner_hero_image?: string
++  banner_hero_cols?: number
++  banner_hero_rows?: number
+   tool_prefix?: string
+   help_header?: string
+   profile?: string | null
+diff --git a/apps/shared/src/gateway-contract.openrpc.json b/apps/shared/src/gateway-contract.openrpc.json
+index d084688c45..988ef9bc78 100644
+--- a/apps/shared/src/gateway-contract.openrpc.json
++++ b/apps/shared/src/gateway-contract.openrpc.json
+@@ -47386,6 +47386,36 @@
+             "title": "Banner Hero",
+             "type": "string"
+           },
++          "banner_logo_image": {
++            "default": "",
++            "title": "Banner Logo Image",
++            "type": "string"
++          },
++          "banner_logo_cols": {
++            "default": 0,
++            "title": "Banner Logo Cols",
++            "type": "integer"
++          },
++          "banner_logo_rows": {
++            "default": 0,
++            "title": "Banner Logo Rows",
++            "type": "integer"
++          },
++          "banner_hero_image": {
++            "default": "",
++            "title": "Banner Hero Image",
++            "type": "string"
++          },
++          "banner_hero_cols": {
++            "default": 0,
++            "title": "Banner Hero Cols",
++            "type": "integer"
++          },
++          "banner_hero_rows": {
++            "default": 0,
++            "title": "Banner Hero Rows",
++            "type": "integer"
++          },
+           "tool_prefix": {
+             "default": "",
+             "title": "Tool Prefix",
+diff --git a/apps/shared/src/skin.ts b/apps/shared/src/skin.ts
+index 509b38ba0c..504914ab73 100644
+--- a/apps/shared/src/skin.ts
++++ b/apps/shared/src/skin.ts
+@@ -107,6 +107,14 @@ export interface HermesSkin {
+   branding?: SkinBranding
+   banner_logo?: string
+   banner_hero?: string
++  /** Kitty-protocol banner PNGs (hero/logo): local file path + requested cell grid.
++   *  Empty/absent keeps the text-art fallback on every surface. */
++  banner_logo_image?: string
++  banner_logo_cols?: number
++  banner_logo_rows?: number
++  banner_hero_image?: string
++  banner_hero_cols?: number
++  banner_hero_rows?: number
+   tool_prefix?: string
+   help_header?: string
+   /** Raw CSS injected as a scoped <style> tag on theme apply.
+diff --git a/cli.py b/cli.py
+index a924e1afc9..286203fd45 100644
+--- a/cli.py
++++ b/cli.py
+@@ -1411,6 +1411,14 @@ class HermesCLI(CLIBacktrackMixin, CLIInitMixin, CLITuiRuntimeMixin, CLIProcessN
+             lead, pointer = unknown_command_lines(cmd_lower, all_known)
+             _cprint(f"\033[1;31m{lead}{_RST}")
+             _cprint(f"{_DIM}{_ACCENT}{pointer}{_RST}")
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("error", _s)
++        except Exception:
++            pass
+         return True
+ 
+     def _drain_interrupt_queue_to_pending_input(self) -> None:
+diff --git a/gateway/session_skin.py b/gateway/session_skin.py
+index abb696b5c9..2d1b596d32 100644
+--- a/gateway/session_skin.py
++++ b/gateway/session_skin.py
+@@ -21,11 +21,29 @@ def resolved_skin() -> dict:
+         from hermes_constants import get_hermes_home
+         init_skin_from_config(load_user_config_effective(get_hermes_home() / "config.yaml"))
+         skin = get_active_skin()
++
++        # Banner PNGs (kitty graphics in CLI + TUI): only advertise expanded paths
++        # that exist on disk — mirrors change_watcher.skin_payload so both the
++        # legacy ready frame and this describe reply carry the same fields.
++        import os
++
++        def _img(key: str) -> str:
++            p = str(getattr(skin, key, "") or "")
++            ep = os.path.expanduser(p) if p else ""
++            return ep if ep and os.path.isfile(ep) else ""
++
+         return {
+             "name": skin.name, "colors": skin.colors,
+             "light_colors": skin.light_colors, "dark_colors": skin.dark_colors,
+             "branding": skin.branding, "banner_logo": skin.banner_logo,
+-            "banner_hero": skin.banner_hero, "tool_prefix": skin.tool_prefix,
++            "banner_hero": skin.banner_hero,
++            "banner_logo_image": _img("banner_logo_image"),
++            "banner_logo_cols": int(getattr(skin, "banner_logo_cols", 0) or 0),
++            "banner_logo_rows": int(getattr(skin, "banner_logo_rows", 0) or 0),
++            "banner_hero_image": _img("banner_hero_image"),
++            "banner_hero_cols": int(getattr(skin, "banner_hero_cols", 0) or 0),
++            "banner_hero_rows": int(getattr(skin, "banner_hero_rows", 0) or 0),
++            "tool_prefix": skin.tool_prefix,
+             "help_header": (skin.branding or {}).get("help_header", ""),
+             "customCSS": skin.custom_css}
+     except Exception:  # health: allow BLE001 -- main's resolve_skin: a broken skin boots the default theme
+diff --git a/hermes_cli/banner.py b/hermes_cli/banner.py
+index 45f540132e..04c4fd6516 100644
+--- a/hermes_cli/banner.py
++++ b/hermes_cli/banner.py
+@@ -4,8 +4,18 @@ import logging
+ import os
+ import re
+ import shutil
++import struct
+ import sys
+ import threading
++import time
++import base64
++from contextlib import contextmanager as _contextmanager
++try:
++    import fcntl
++    import termios
++except ImportError:  # non-POSIX: banner must still import (silent fallback elsewhere)
++    fcntl = termios = None  # type: ignore[assignment]
++import io
+ from pathlib import Path
+ from hermes_cli import source_check
+ # Historical updater import (tests/compat/old_updater_surface.json). In-tree callers use the owner.
+@@ -45,6 +55,357 @@ def _quiet(fn, default=None):
+         return default
+ 
+ 
++# ── Kitty Graphics Protocol PNG rendering (optional, CLI-only) ───────────────
++# Emits raw APC chunks to sys.stdout. Falls back silently to Rich text when not
++# running inside a real Kitty terminal, so every other skin/surface is 100%
++# unaffected and nothing breaks outside Kitty.
++
++# Raw-output sink for Kitty escapes. Inside a running prompt_toolkit TUI
++# (e.g. the /clear banner rebuild) sys.stdout is a StdoutProxy that swallows
++# raw APC/cursor sequences, so _cmd_clear installs app.output.write_raw as
++# the sink via raw_kitty_output(); everywhere else this is plain sys.stdout.
++_raw_writer = None
++
++
++# Hero-overlay capture: mid-TUI the panel prints are queued paints, so the
++# cursor-relative hero sequence must not hit the fd immediately -- _cmd_clear
++# flushes it via _cprint(raw=...) right after the panel paint instead.
++_capture = None
++_pending_seq = ""
++
++
++def _begin_capture() -> None:
++    global _capture
++    _capture = []
++
++
++def _end_capture() -> None:
++    global _capture, _pending_seq
++    if _capture is not None:
++        _pending_seq = "".join(_capture)
++        _capture = None
++
++
++def take_pending_kitty_seq() -> str:
++    """Return (and clear) any hero sequence captured during the banner build."""
++    global _pending_seq
++    seq, _pending_seq = _pending_seq, ""
++    return seq
++
++
++def _bwrite(text: str) -> None:
++    if _capture is not None:
++        _capture.append(text)
++        return
++    if _raw_writer is not None:
++        try:
++            _raw_writer(text)
++            return
++        except Exception:
++            pass
++    sys.stdout.write(text)
++
++
++def _bflush() -> None:
++    if _raw_writer is None:
++        try:
++            sys.stdout.flush()
++        except Exception:
++            pass
++
++
++_term_size_override = None
++
++
++def _term_size():
++    """Terminal size: the app output's real size mid-TUI (worker stdout is a
++    pipe, so shutil.get_terminal_size() falls back to 80x24 and the hero/logo
++    gates misfire), else the process terminal. Normalized to shutil's
++    (columns, lines) shape: prompt_toolkit's Size uses .rows, not .lines."""
++    if _term_size_override is not None:
++        sz = _term_size_override
++        if hasattr(sz, "lines"):
++            return sz
++        return os.terminal_size((int(sz.columns), int(sz.rows)))
++    return shutil.get_terminal_size()
++
++
++@_contextmanager
++def raw_kitty_output(writer, size=None):
++    """Route banner Kitty escapes through *writer* (e.g. app.output.write_raw)."""
++    global _raw_writer, _term_size_override
++    prev, _term_size_override = _term_size_override, size
++    prev_w, _raw_writer = _raw_writer, writer
++    try:
++        yield
++    finally:
++        _raw_writer = prev_w
++        _term_size_override = prev
++
++
++def _is_kitty_tty() -> bool:
++    """True only on a real Kitty TTY that can receive APC graphics directly."""
++    if _raw_writer is not None:
++        if os.environ.get("TMUX") or os.environ.get("ZELLIJ"):
++            return False
++        term = os.environ.get("TERM", "").lower()
++        return bool(os.environ.get("KITTY_WINDOW_ID")) or "kitty" in term
++    if not sys.stdout.isatty():
++        return False
++    if os.environ.get("TMUX") or os.environ.get("ZELLIJ"):
++        return False
++    term = os.environ.get("TERM", "").lower()
++    return bool(os.environ.get("KITTY_WINDOW_ID")) or "kitty" in term
++
++
++_cell_px_cache = None
++
++
++def _cell_px() -> tuple[int, int] | None:
++    """Real font-cell pixel size (w, h) via TIOCGWINSZ, else None.
++
++    sys.stdout is a pipe/proxy in the TUI worker (ioctl fails -> the old 0.5
++    aspect fallback stretched images on non-1:2 font cells); /dev/tty is the
++    controlling terminal and answers correctly there."""
++    global _cell_px_cache
++    if _cell_px_cache is not None:
++        return _cell_px_cache
++    if fcntl is None or termios is None:
++        return None
++    for fd_fn, close_fd in ((lambda: os.open("/dev/tty", os.O_RDONLY), True),
++                            (lambda: sys.stdout.fileno(), False)):
++        try:
++            f = fd_fn()
++            try:
++                rows, cols, xpix, ypix = struct.unpack(
++                    "HHHH", fcntl.ioctl(f, termios.TIOCGWINSZ, b"\x00" * 8)
++                )
++            finally:
++                if close_fd and isinstance(f, int):
++                    os.close(f)
++            if cols > 0 and rows > 0 and xpix > 0 and ypix > 0:
++                _cell_px_cache = (max(1, round(xpix / cols)), max(1, round(ypix / rows)))
++                return _cell_px_cache
++        except Exception:
++            continue
++    return None
++
++
++def _kitty_cell_aspect() -> float:
++    """Exact font cell aspect (cell_w_px / cell_h_px) from TIOCGWINSZ, else 0.5."""
++    px = _cell_px()
++    if px:
++        return px[0] / px[1]
++    return 0.5
++
++
++def _png_size(data: bytes) -> tuple[int, int]:
++    """PNG (w, h) from IHDR chunk at bytes 16:24 — zero imports, zero PIL."""
++    if len(data) >= 24 and data[0:8] == b"\x89PNG\r\n\x1a\n" and data[12:16] == b"IHDR":
++        return struct.unpack(">II", data[16:24])
++    return (0, 0)
++
++
++def _resolve_image_grid(png_path: str, req_cols: int, req_rows: int, max_cols: int) -> tuple[int, int]:
++    """Clamp requested cols to max_cols, derive rows from PNG aspect + cell aspect."""
++    try:
++        with open(png_path, "rb") as fh:
++            data = fh.read(24)
++    except OSError:
++        return (max(1, min(req_cols, max_cols)), max(1, req_rows))
++    w, h = _png_size(data)
++    cols = max(1, min(req_cols, max_cols))
++    if req_rows > 0:
++        rows = req_rows
++    elif w > 0 and h > 0:
++        rows = max(1, round(cols * (h / w) * _kitty_cell_aspect()))
++    else:
++        rows = max(1, req_rows)
++    return (cols, rows)
++
++
++def _write_cache_atomic(cache_path: Path, payload: bytes) -> None:
++    """Atomically write cached PNG bytes so concurrent launches never read partial files."""
++    try:
++        cache_path.parent.mkdir(parents=True, exist_ok=True)
++        tmp_path = cache_path.with_suffix(f".tmp.{os.getpid()}")
++        tmp_path.write_bytes(payload)
++        os.replace(tmp_path, cache_path)
++    except OSError:
++        pass
++
++
++def _emit_kitty_png(png_path: str, cols: int, rows: int, img_id: int | None = None) -> None:
++    """Write one Kitty Graphics Protocol PNG transmission (base64, chunked 4096).
++
++    img_id pins the placement id so _emit_kitty_clear (a=d,i=...) can delete
++    it on the next banner: without an id kitty auto-assigns one and the old
++    logo/hero placements accumulate in scrollback (duplicate logos)."""
++    try:
++        with open(png_path, "rb") as fh:
++            data = fh.read()
++    except OSError:
++        return
++    if not data:
++        return  # empty/corrupt PNG: chunks[0] would IndexError and crash banner
++    # Pre-scale to the exact placement pixels: kitty's own downscale of a
++    # 1200px logo into ~400px aliased badly (soft/pixelated text edges).
++    # A Lanczos resize by PIL + 1:1 transmit keeps edges crisp.
++    _px = _cell_px()
++    if _px:
++        try:
++            _tw, _th = cols * _px[0], rows * _px[1]
++            _ow, _oh = _png_size(data)
++            if (_ow, _oh) != (_tw, _th):
++                import hashlib as _hl
++                try:
++                    _st = os.stat(png_path)
++                    _stamp = f"{_st.st_mtime_ns}:{_st.st_size}"
++                except OSError:
++                    _stamp = ""
++                _key = _hl.sha256(f"{png_path}|{_stamp}|{_ow}x{_oh}|{_tw}x{_th}".encode()).hexdigest()[:16]
++                _cache = get_hermes_home() / "cache" / "kitty-scale" / f"{_key}.png"
++                cache_hit = False
++                try:
++                    _cached = _cache.read_bytes()
++                    if _cached[:8] == b"\x89PNG\r\n\x1a\n":
++                        data = _cached
++                        cache_hit = True
++                except OSError:
++                    pass
++                if not cache_hit:
++                    from PIL import Image as _Image
++                    _im = _Image.open(io.BytesIO(data)).convert("RGBA")
++                    _im = _im.resize((_tw, _th), _Image.Resampling.LANCZOS)
++                    _buf = io.BytesIO()
++                    _im.save(_buf, format="PNG")
++                    data = _buf.getvalue()
++                    _write_cache_atomic(_cache, data)
++        except Exception:
++            pass
++    b64 = base64.standard_b64encode(data).decode("ascii")
++    chunks = [b64[i:i + 4096] for i in range(0, len(b64), 4096)]
++    multi = len(chunks) > 1
++    _id = f",i={img_id}" if img_id is not None else ""
++    _bwrite(f"\x1b_Ga=T,f=100,q=2,C=1,c={cols},r={rows}{_id},m={1 if multi else 0};{chunks[0]}\x1b\\")
++    if multi:
++        for chunk in chunks[1:-1]:
++            _bwrite(f"\x1b_Gm=1;{chunk}\x1b\\")
++        _bwrite(f"\x1b_Gm=0;{chunks[-1]}\x1b\\")
++    _bflush()
++
++
++def _emit_kitty_clear() -> None:
++    """Delete only the banner Kitty placements (ids 91/92).
++
++    Scoped so /clear or /skin never wipes unrelated inline images (pets,
++    transcript pictures) sharing the same Kitty window.
++    """
++    _bwrite("\x1b_Ga=d,d=i,i=91,q=2\x1b\\\x1b_Ga=d,d=i,i=92,q=2\x1b\\")
++    _bflush()
++
++
++def _emit_kitty_goodbye_image(png_path: str, cols: int) -> int:
++    """Emit a Kitty PNG goodbye graphic above the goodbye text. Returns rows emitted (0 if skipped)."""
++    if not _is_kitty_tty() or not png_path or not os.path.exists(png_path):
++        return 0
++    try:
++        with open(png_path, "rb") as fh:
++            w, h = _png_size(fh.read(24))
++    except OSError:
++        return 0
++    if w <= 0 or h <= 0:
++        return 0
++    rows = max(1, round(cols * (h / w) * _kitty_cell_aspect()))
++    _bflush()
++    _emit_kitty_png(png_path, cols, rows)
++    _bwrite("\n" * (rows + 1))
++    _bflush()
++    return rows
++
++
++def emit_skin_goodbye(owner, goodbye_text: str = "") -> bool:
++    """Play the skin goodbye sound and render the Kitty goodbye image once per exit.
++
++    Deduplicated across _tui_shutdown and _print_exit_summary via owner._skin_goodbye_done.
++    Returns True when a Kitty goodbye image (and optional goodbye_text) was displayed.
++    """
++    if getattr(owner, "_skin_goodbye_done", False):
++        return bool(getattr(owner, "_skin_goodbye_text_printed", False))
++    setattr(owner, "_skin_goodbye_done", True)
++    setattr(owner, "_skin_goodbye_text_printed", False)
++    try:
++        from hermes_cli.skin_engine import get_active_skin
++        from hermes_cli.skin_sounds import play_skin_sound
++        _skin = get_active_skin()
++        _s = _skin.sounds or {}
++        if _s.get("enabled"):
++            play_skin_sound("goodbye", _s)
++        _bye_img = getattr(_skin, "banner_goodbye_image", "") or ""
++        _bye_cols = int(getattr(_skin, "banner_goodbye_cols", 0) or 28)
++        if _bye_img and os.path.exists(_bye_img):
++            if _is_kitty_tty() and _emit_kitty_goodbye_image(_bye_img, _bye_cols):
++                if goodbye_text:
++                    print(goodbye_text)
++                    setattr(owner, "_skin_goodbye_text_printed", True)
++                print()
++                time.sleep(4)  # hold sleeping-cat goodbye on screen
++                return True
++    except Exception:
++        pass
++    return False
++
++
++def _emit_splash_image(png_path: str, cols: int, seconds: float) -> int:
++    """Centered Kitty splash shown during startup loading, then removed.
++
++    Returns rows occupied (0 if skipped: not a Kitty TTY / missing file)."""
++    if _raw_writer is not None:
++        return 0  # splash is a startup-only beat; never sleep mid-TUI (/clear)
++    if not _is_kitty_tty() or not png_path or not os.path.exists(png_path):
++        return 0
++    # Early splash already shown by hermes_bootstrap before heavy imports:
++    # hold it for the remaining splash_seconds, then clear and let the
++    # banner print (avoids a second emit and a startup black gap).
++    _shown_at = os.environ.pop("HERMES_SPLASH_SHOWN_AT", None)
++    if _shown_at:
++        try:
++            _remain = seconds - (time.monotonic() - float(_shown_at))
++            if _remain > 0:
++                time.sleep(_remain)
++        except Exception:
++            pass
++        try:
++            _bwrite("\x1b_Ga=d,d=i,i=93,q=2\x1b\\")
++            _bflush()
++        except Exception:
++            pass
++        return 0
++    try:
++        _size = shutil.get_terminal_size()
++        term_cols, term_rows = _size.columns, _size.lines
++        cols, rows = _resolve_image_grid(png_path, cols, 0, max(1, term_cols - 4))
++        # Cap height at 80% of the screen so the splash stays fully visible.
++        max_rows = max(8, int(term_rows * 0.8))
++        if rows > max_rows:
++            cols = max(10, int(cols * max_rows / rows))
++            rows = max_rows
++        pad_x = max(0, (term_cols - cols) // 2)
++        pad_y = max(0, (term_rows - rows) // 2)
++        _bwrite("\n" * pad_y + "\r" + " " * pad_x)
++        _bflush()
++        _emit_kitty_png(png_path, cols, rows, 93)
++        _bwrite("\n" * (rows + 1) + f"\x1b[{rows + 1 + pad_y}A\r")
++        _bflush()
++        if seconds > 0:
++            time.sleep(seconds)
++        _bwrite("\x1b_Ga=d,d=i,i=93,q=2\x1b\\")
++        _bflush()
++        return rows
++    except Exception:
++        return 0
++
++
+ def cprint(text: str):
+     """Print ANSI-colored text through prompt_toolkit's renderer."""
+     from prompt_toolkit import print_formatted_text as _pt_print
+@@ -692,6 +1053,7 @@ def build_welcome_banner(
+     """
+     from rich.panel import Panel
+     from rich.table import Table
++    from rich.console import Console
+     if get_toolset_for_tool is None:
+         from tools.schemas import get_toolset_for_tool
+     tools = tools or []
+@@ -705,7 +1067,41 @@ def build_welcome_banner(
+     text = _skin_color("banner_text", "#FFF8DC")
+     # Use skin's custom caduceus art if provided
+     _bskin = _quiet(_active_skin)
+-    left_lines = ["", getattr(_bskin, "banner_hero", None) or HERMES_CADUCEUS, ""]
++    # Optional centered splash held for splash_seconds during startup loading,
++    # then removed before the banner panel prints.
++    try:
++        _splash = getattr(_bskin, "splash_image", "") or ""
++        _splash_s = float(getattr(_bskin, "splash_seconds", 0) or 0)
++        if _splash and _splash_s > 0:
++            _emit_splash_image(_splash, 64, _splash_s)
++    except Exception:
++        pass
++    # ── Kitty hero PNG (cat) inside the panel left cell ─────────────────────
++    hero_image_path = getattr(_bskin, "banner_hero_image", "") or ""
++    hero_cols = hero_rows = 0
++    if _is_kitty_tty() and hero_image_path and os.path.exists(hero_image_path):
++        _tsz = _term_size()
++        term_cols = _tsz.columns
++        max_hero_cols = max(24, min(46, term_cols - 84))
++        hero_cols, hero_rows = _resolve_image_grid(hero_image_path,
++            _bskin.banner_hero_cols or 42, _bskin.banner_hero_rows, max_hero_cols)
++        # Pre-clamp hero_rows on short terminals before building the spacer so
++        # outer_panel fits in the viewport and never clips the top logo on /clear.
++        if _tsz.lines > 0 and hero_rows > max(8, _tsz.lines - 14):
++            hero_rows = max(8, _tsz.lines - 14)
++            try:
++                with open(hero_image_path, "rb") as _fh:
++                    _iw, _ih = _png_size(_fh.read(24))
++            except OSError:
++                _iw = _ih = 0
++            if _iw > 0 and _ih > 0:
++                hero_cols = max(16, min(max_hero_cols, round(hero_rows / ((_ih / _iw) * _kitty_cell_aspect()))))
++    # Spacer carries the offset_x shift on BOTH sides so the placement cursor
++    # move below (target_col = 4 + offset_x) centers the hero in its cell
++    # instead of pushing the right column into its gutter.
++    _hero_offset_x = max(0, int(getattr(_bskin, "banner_hero_offset_x", 0) or 0))
++    hero_spacer = "\n".join(" " * (hero_cols + 2 * _hero_offset_x) for _ in range(hero_rows))
++    left_lines = ["", hero_spacer or (getattr(_bskin, "banner_hero", None) or HERMES_CADUCEUS), ""]
+     left_lines += _banner_left_lines(model, cwd, session_id, context_length, provider, accent=accent, dim=dim,
+                                      context_pinned=context_pinned, context_marker=context_marker)
+     right_lines = _banner_tool_lines(
+@@ -766,7 +1162,76 @@ def build_welcome_banner(
+         layout_table, title=f"[bold {_skin_color('banner_title', '#FFD700')}]{version_label}[/]",
+         border_style=_skin_color("banner_border", "#CD7F32"), padding=(0, 2))
+     console.print()
+-    if shutil.get_terminal_size().columns >= 95:
++    term_cols = _term_size().columns
++    term_lines = _term_size().lines
++    # ── Clear old Kitty placements on redraw ────────────────────────────────
++    if _is_kitty_tty():
++        _emit_kitty_clear()
++    # ── Kitty logo PNG centered above the panel ─────────────────────────────
++    logo_image_path = getattr(_bskin, "banner_logo_image", "") or ""
++    logo_emitted = False
++    if (_is_kitty_tty() and logo_image_path and os.path.exists(logo_image_path)
++            and term_cols >= 95):
++        logo_cols, logo_rows = _resolve_image_grid(logo_image_path,
++            _bskin.banner_logo_cols or 66, _bskin.banner_logo_rows, term_cols - 4)
++        pad = max(0, (term_cols - logo_cols) // 2)
++        _quiet(lambda: console.file.flush())
++        if _raw_writer is not None:
++            # Mid-TUI the fd is prompt_toolkit's: an immediate raw logo emit
++            # races its redraw (clipped/duplicated placements). Capture the
++            # sequence and ride it on a paint via ChatConsole raw=, exactly
++            # like the hero flush in _cmd_clear.
++            _begin_capture()
++            _bwrite(f"\x1b[{pad + 1}G")
++            _emit_kitty_png(logo_image_path, logo_cols, logo_rows, 91)
++            _bwrite("\n" * (logo_rows + 1))
++            _end_capture()
++            _logo_seq = take_pending_kitty_seq()
++            _quiet(lambda: console.print("", raw=_logo_seq))
++        else:
++            _bwrite(f"\x1b[{pad + 1}G")
++            _emit_kitty_png(logo_image_path, logo_cols, logo_rows, 91)
++            _bwrite("\n" * (logo_rows + 1))
++            _bflush()
++        logo_emitted = True
++    if not logo_emitted:
+         console.print(getattr(_bskin, "banner_logo", None) or HERMES_AGENT_LOGO)
+         console.print()
+     console.print(outer_panel)
++    _quiet(lambda: console.file.flush())
++    _bflush()
++
++    # ── Kitty hero PNG (cat) overlaid inside the panel left cell ────────────
++    if (_is_kitty_tty() and hero_image_path and os.path.exists(hero_image_path)
++            and hero_cols > 0 and hero_rows > 0):
++        tmp_buf = io.StringIO()
++        tmp_console = Console(file=tmp_buf, width=_term_size().columns,
++                              force_terminal=True)
++        tmp_console.print(outer_panel)
++        total_panel_rows = len(tmp_buf.getvalue().splitlines())
++        emit_cols, emit_rows = hero_cols, hero_rows
++        if total_panel_rows >= term_lines:
++            # Short terminal: shrink the hero (aspect-locked) instead of
++            # skipping it, as long as the shrunk panel fits the screen.
++            emit_rows = hero_rows - (total_panel_rows - term_lines + 2)
++            if emit_rows >= 8:
++                try:
++                    with open(hero_image_path, "rb") as fh:
++                        _iw, _ih = _png_size(fh.read(24))
++                except OSError:
++                    _iw = _ih = 0
++                if _iw > 0 and _ih > 0:
++                    emit_cols = max(16, round(emit_rows / ((_ih / _iw) * _kitty_cell_aspect())))
++        effective_panel_rows = total_panel_rows - (hero_rows - emit_rows)
++        if emit_rows >= 8 and effective_panel_rows < term_lines:
++            up_rows = max(1, (total_panel_rows - 2)
++                          - getattr(_bskin, "banner_hero_offset_y", 0))
++            target_col = max(2, 4 + getattr(_bskin, "banner_hero_offset_x", 0))
++            if _raw_writer is not None:
++                _begin_capture()
++            _bwrite(f"\x1b7\x1b[{up_rows}A\x1b[{target_col}G")
++            _emit_kitty_png(hero_image_path, emit_cols, emit_rows, 92)
++            _bwrite("\x1b8")
++            _bflush()
++            if _raw_writer is not None:
++                _end_capture()
+diff --git a/hermes_cli/cli_chat_turn_mixin.py b/hermes_cli/cli_chat_turn_mixin.py
+index 2544339dce..bfa917c68b 100644
+--- a/hermes_cli/cli_chat_turn_mixin.py
++++ b/hermes_cli/cli_chat_turn_mixin.py
+@@ -327,6 +327,28 @@ class CLIChatTurnMixin:
+                 stop_thinking_sound()
+             except Exception:
+                 pass
++        # Hermes Olympus: stop purr loop; interrupt/error replace done on abnormal turn exits
++        try:
++            from hermes_cli.skin_sounds import stop_skin_sound
++            stop_skin_sound()  # unconditional: runs even if skin lookup below fails
++        except Exception:
++            pass
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                _result = getattr(turn, "result", None) or {}
++                _outcome = getattr(self, "_program_turn_outcome", None) or (None, "")
++                _po = _program_outcome(_result) if _result.get("failed") else None
++                if _result.get("interrupted"):
++                    play_skin_sound("interrupt", _s)
++                elif (_po and _po[0] == "error") or _outcome[0] == "error":
++                    play_skin_sound("error", _s)
++                else:
++                    play_skin_sound("done", _s)
++        except Exception:
++            logger.debug("done sound skipped", exc_info=True)
+         # Safety-net sentinel for exception paths that skipped _chat_settle_turn's; a
+         # duplicate is harmless (stream_tts_to_speaker exits on the first None).
+         # stop_event only on abnormal exit: after a normal drain it would race the
+@@ -648,6 +670,15 @@ class CLIChatTurnMixin:
+                     and not self._voice_barge_capture.is_set()))
+             except Exception:
+                 turn.thinking_started = False
++        # Hermes Olympus purr loop while thinking (all modes, not just voice)
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("purr", _s, loop=True)
++        except Exception:
++            logger.debug("purr sound skipped", exc_info=True)
+ 
+         interrupt_msg = None
+         interrupted_agent = self.agent
+diff --git a/hermes_cli/cli_commands_mixin.py b/hermes_cli/cli_commands_mixin.py
+index c0d57d57f7..afbcd6efdf 100644
+--- a/hermes_cli/cli_commands_mixin.py
++++ b/hermes_cli/cli_commands_mixin.py
+@@ -644,6 +644,11 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
+         """Handle /resume <session_id_or_title> — switch to a previous session mid-conversation."""
+         if getattr(self, "_agent_running", False):
+             return _cp(f"  {_t('shared.agent_busy', command='/resume')}")
++        try:
++            from hermes_cli.skin_sounds import stop_skin_sound
++            stop_skin_sound()
++        except Exception:
++            pass
+         from cli import _sync_process_session_id
+         target = _command_arg(cmd_original)
+         # Users copy the help text's placeholder brackets/quotes verbatim (``/resume <abc123>``).
+@@ -716,6 +721,14 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
+         self._restore_session_cwd(session_meta)
+         self._restore_session_yolo(session_meta)
+         self._restore_session_model(session_meta)
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("session", _s)
++        except Exception:
++            pass
+ 
+     def _resolve_resume_target(self, target: str):
+         """``(session_id, meta)`` for a numbered selection, title, or id (an empty compression-chain head
+@@ -1547,10 +1560,29 @@ class CLICommandsMixin(CLICommandsSessionToolsMixin, CLIHandoffMixin):
+         if new_skin not in available:
+             return _pr(f"  {_t('skin.unknown', name=new_skin)}",
+                        f"  {_t('skin.available', names=', '.join(sorted(available)))}")
++        try:
++            from hermes_cli.skin_sounds import stop_skin_sound
++            stop_skin_sound()  # leaving hermes-olympus mid-thinking must stop purr
++        except Exception:
++            pass
++        try:
++            from hermes_cli.banner import _is_kitty_tty, _emit_kitty_clear
++            if _is_kitty_tty():
++                _emit_kitty_clear()
++        except Exception:
++            pass
+         set_active_skin(new_skin)
+         _ACCENT.reset()  # re-resolve ANSI color for the new skin (_DIM is a fixed escape)
+         saved = _t("skin.saved_suffix") if _save("display.skin", new_skin) else ""
+         _pr(f"  {_t('skin.set_to', name=new_skin, saved=saved)}", f"  {_t('skin.banner_note')}")
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("switch", _s)
++        except Exception:
++            pass
+         if self._apply_tui_skin_style():
+             print(f"  {_t('skin.colors_updated')}")
+ 
+diff --git a/hermes_cli/cli_loops_mixin.py b/hermes_cli/cli_loops_mixin.py
+index 9762e00560..250eea367f 100644
+--- a/hermes_cli/cli_loops_mixin.py
++++ b/hermes_cli/cli_loops_mixin.py
+@@ -95,6 +95,14 @@ class CLILoopsMixin:
+ 
+     def _cmd_help(self, cmd_original: str):
+         from cli import _slash_args
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("help", _s)
++        except Exception:
++            pass
+         self.show_help(_slash_args(cmd_original))
+ 
+     def _cmd_redraw(self, cmd_original: str):
+@@ -114,6 +122,15 @@ class CLILoopsMixin:
+             cmd_original=cmd_original,
+         ) is None:
+             return True  # confirmation cancelled — command handled, keep REPL alive
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound, stop_skin_sound
++            stop_skin_sound()
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("clear", _s)
++        except Exception:
++            pass
+         self.new_session(silent=True)
+         _clear_output_history()
+         if not self._app:
+@@ -135,16 +152,44 @@ class CLILoopsMixin:
+         # process's registry.
+         from hermes_cli.cli_info_mixin import banner_plan
+         plan = banner_plan(self, cc)
+-        if plan.banner_kw is None:
+-            cc.print(_build_compact_banner())
+-        elif plan.inventory is not None:
+-            self._show_gateway_banner(build_welcome_banner, plan.inventory, plan.banner_kw)
+-        else:
+-            tools = get_tool_definitions(enabled_toolsets=self.enabled_toolsets,
+-                                         disabled_toolsets=self.disabled_toolsets, quiet_mode=True)
+-            build_welcome_banner(tools=tools, **plan.banner_kw)
++
++        def _raw(seq: str) -> None:
++            # Banner Kitty escapes must bypass patch_stdout's StdoutProxy
++            # (which swallows them mid-TUI): write via the app's real output,
++            # exactly like queued pet frames (_pet_flush_kitty_frame).
++            if hasattr(out, "write_raw"):
++                out.write_raw(seq)
++            else:
++                out.write(seq)
++            out.flush()
++
++        from hermes_cli.banner import raw_kitty_output, take_pending_kitty_seq
++        _sz = None
++        try:
++            _sz = out.get_size()
++        except Exception:
++            pass
++        with raw_kitty_output(_raw, size=_sz):
++            if plan.banner_kw is None:
++                cc.print(_build_compact_banner())
++            elif plan.inventory is not None:
++                self._show_gateway_banner(build_welcome_banner, plan.inventory, plan.banner_kw)
++            else:
++                tools = get_tool_definitions(enabled_toolsets=self.enabled_toolsets,
++                                             disabled_toolsets=self.disabled_toolsets, quiet_mode=True)
++                build_welcome_banner(tools=tools, **plan.banner_kw)
++        # Hero overlay was captured, not written: panel paints are queued on
++        # the app loop, so flush the cursor-relative sequence verbatim right
++        # after them via _cprint's raw channel (same paint, correct cursor).
++        _hero_seq = take_pending_kitty_seq()
++        if _hero_seq:
++            _cprint("", raw=_hero_seq)
+         _cprint(_fresh_start())
+         self._print_random_tip()
++        try:
++            self._app.invalidate()
++        except Exception:
++            pass
+ 
+     def _cmd_title(self, cmd_original: str):
+         from cli import _cprint
+@@ -215,6 +260,15 @@ class CLILoopsMixin:
+         ) is None:
+             return True  # confirmation cancelled — command handled, keep REPL alive
+         self.new_session(title=title)
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound, stop_skin_sound
++            stop_skin_sound()
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("session", _s)
++        except Exception:
++            pass
+ 
+     def _record_model_friction(self, signal: str, turns: int = 1) -> None:
+         # The TUI slash worker's shadow CLI has no metrics surface: tui_gateway counts what it executes.
+diff --git a/hermes_cli/cli_modal_mixin.py b/hermes_cli/cli_modal_mixin.py
+index 4bda99d600..258db534dc 100644
+--- a/hermes_cli/cli_modal_mixin.py
++++ b/hermes_cli/cli_modal_mixin.py
+@@ -1250,9 +1250,28 @@ class CLIModalMixin:
+             self._paint_now()
+             if result is _TIMED_OUT:
+                 _cprint(f"\n{_DIM}  {t('cli.approval.timeout_denying')}{_RST}")
++                try:
++                    from hermes_cli.skin_engine import get_active_skin
++                    from hermes_cli.skin_sounds import play_skin_sound
++                    _s = get_active_skin().sounds or {}
++                    if _s.get("enabled"):
++                        play_skin_sound("deny", _s)
++                except Exception:
++                    pass
+                 self._persist_prompt_summary(
+                     "⚠", t("cli.approval.label"), command, t("cli.approval.timed_out_no_response"))
+                 return "timeout"
++            try:
++                from hermes_cli.skin_engine import get_active_skin
++                from hermes_cli.skin_sounds import play_skin_sound
++                _s = get_active_skin().sounds or {}
++                if _s.get("enabled"):
++                    if result in ("once", "session", "always"):
++                        play_skin_sound("approve", _s)
++                    elif result in ("deny", "cancelled", "cancel"):
++                        play_skin_sound("deny", _s)
++            except Exception:
++                pass
+             self._persist_prompt_summary(
+                 "⚠", t("cli.approval.label"), command, _approval_outcome_label(result))
+             return result
+diff --git a/hermes_cli/cli_model_switch_mixin.py b/hermes_cli/cli_model_switch_mixin.py
+index 3098d2b09f..c6697ed1f2 100644
+--- a/hermes_cli/cli_model_switch_mixin.py
++++ b/hermes_cli/cli_model_switch_mixin.py
+@@ -1123,6 +1123,14 @@ class CLIModelSwitchMixin:
+                 return
+             _commit_model_switch(self, result, persist_global=persist_global, one_turn=one_turn,
+                                  reasoning_effort=reasoning_effort)
++            try:
++                from hermes_cli.skin_engine import get_active_skin
++                from hermes_cli.skin_sounds import play_skin_sound
++                _s = get_active_skin().sounds or {}
++                if _s.get("enabled"):
++                    play_skin_sound("switch", _s)
++            except Exception:
++                pass
+         finally:
+             self._one_turn_selection_context = None
+ 
+diff --git a/hermes_cli/cli_render.py b/hermes_cli/cli_render.py
+index 909a49e0a6..fedb8725e4 100644
+--- a/hermes_cli/cli_render.py
++++ b/hermes_cli/cli_render.py
+@@ -901,14 +901,24 @@ class ChatConsole:
+         self._buffer = StringIO()
+         self._inner = Console(file=self._buffer, force_terminal=True, color_system="truecolor", highlight=False)
+ 
++    @property
++    def file(self):
++        return self._inner.file
++
++    @property
++    def size(self):
++        return self._inner.size
++
+     def print(self, *args, **kwargs):
+         from cli import _OSC_ESCAPE_RE, _cprint
++        raw = kwargs.pop("raw", "")
+         self._buffer.seek(0)
+         self._buffer.truncate()
+         self._inner.width = shutil.get_terminal_size((80, 24)).columns
+         self._inner.print(*args, **kwargs)
+-        for line in _OSC_ESCAPE_RE.sub("", self._buffer.getvalue()).rstrip("\n").split("\n"):
+-            _cprint(line)
++        lines = _OSC_ESCAPE_RE.sub("", self._buffer.getvalue()).rstrip("\n").split("\n")
++        for i, line in enumerate(lines):
++            _cprint(line, raw=raw if i == len(lines) - 1 else "")
+ 
+     @contextmanager
+     def status(self, *_args, **_kwargs):
+diff --git a/hermes_cli/cli_session_mixin.py b/hermes_cli/cli_session_mixin.py
+index ceb335d1f2..bb9a93c40a 100644
+--- a/hermes_cli/cli_session_mixin.py
++++ b/hermes_cli/cli_session_mixin.py
+@@ -1205,7 +1205,14 @@ class CLISessionMixin:
+                 goodbye = get_active_goodbye(t("cli.session.goodbye"))
+             except Exception:
+                 goodbye = t("cli.session.goodbye")
+-            print(goodbye)
++            _bye_printed = False
++            try:
++                from hermes_cli.banner import emit_skin_goodbye
++                _bye_printed = emit_skin_goodbye(self, goodbye)
++            except Exception:
++                pass
++            if not _bye_printed:
++                print(goodbye)
+             return
+ 
+         user_msgs = len([m for m in self.conversation_history if m.get("role") == "user"])
+@@ -1225,6 +1232,12 @@ class CLISessionMixin:
+             with contextlib.suppress(Exception):
+                 session_title = self._session_db.get_session_title(self._title_session_id())
+ 
++        try:
++            from hermes_cli.skin_engine import get_active_goodbye
++            from hermes_cli.banner import emit_skin_goodbye
++            emit_skin_goodbye(self, get_active_goodbye(""))
++        except Exception:
++            pass
+         _print_resume_hint(self, session_title)
+         print()
+         print(t("cli.session.exit_label_session", session_id=self.session_id))
+diff --git a/hermes_cli/cli_tui_mixin.py b/hermes_cli/cli_tui_mixin.py
+index 2b4cec4df6..8bb0804839 100644
+--- a/hermes_cli/cli_tui_mixin.py
++++ b/hermes_cli/cli_tui_mixin.py
+@@ -943,6 +943,15 @@ class CLITuiMixin:
+         """Ctrl+C priority: cancel voice recording → foreground UI/overlay prompt or the newest wait on the gateway
+         (stop_newest_wait) → clear a typed draft, even mid-run (a correction must never kill the turn) →
+         interrupt the running agent → force exit (second press within 2s) → when idle and empty, exit."""
++        try:
++            from hermes_cli.skin_sounds import play_skin_sound, stop_skin_sound
++            stop_skin_sound()
++            from hermes_cli.skin_engine import get_active_skin
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("interrupt", _s)
++        except Exception:
++            pass
+         now = time.time()
+         if self._tui_cancel_voice_recording(event):
+             return
+@@ -1049,6 +1058,14 @@ class CLITuiMixin:
+         doesn't fire (no keystroke); re-triggering here makes stage-2 models appear immediately.
+         """
+         buf = event.current_buffer
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("tab", _s)
++        except Exception:
++            pass
+         if buf.complete_state:
+             completion = buf.complete_state.current_completion
+             if completion is None:
+@@ -1075,6 +1092,15 @@ class CLITuiMixin:
+         buf = event.app.current_buffer
+         if not (buf.text or self._attached_images):
+             return
++        try:
++            from hermes_cli.skin_sounds import play_skin_sound, stop_skin_sound
++            stop_skin_sound()
++            from hermes_cli.skin_engine import get_active_skin
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("interrupt", _s)
++        except Exception:
++            pass
+         buf.reset(append_to_history=bool(buf.text))
+         self._attached_images.clear()
+         event.app.invalidate()
+@@ -1448,7 +1474,25 @@ class CLITuiMixin:
+         text = buf.text.strip()
+         has_images = bool(self._attached_images)
+         if not (text or has_images):
++            # Hermes Olympus: muted thud for Enter on an empty prompt.
++            try:
++                from hermes_cli.skin_engine import get_active_skin
++                from hermes_cli.skin_sounds import play_skin_sound
++                _s = get_active_skin().sounds or {}
++                if _s.get("enabled"):
++                    play_skin_sound("empty", _s)
++            except Exception:
++                pass
+             return
++        # Hermes Olympus send sound on user message submit
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            from hermes_cli.skin_sounds import play_skin_sound
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("send", _s)
++        except Exception:
++            pass
+         if self._tui_enter_inline_command(event, text, has_images):
+             return
+         # Snapshot and clear attached images; bundle text + images as a tuple when present.
+@@ -1686,6 +1730,15 @@ class CLITuiMixin:
+         if _should_auto_attach_clipboard_image_on_paste(pasted_text) and self._try_attach_clipboard_image():
+             event.app.invalidate()
+         if pasted_text:
++            # Hermes Olympus paste sound (gated on active skin, silent otherwise).
++            try:
++                from hermes_cli.skin_engine import get_active_skin
++                from hermes_cli.skin_sounds import play_skin_sound
++                _s = get_active_skin().sounds or {}
++                if _s.get("enabled"):
++                    play_skin_sound("paste", _s)
++            except Exception:
++                pass
+             # Sanitize surrogates (Word/Google Docs paste) before writing.
+             from agent.message_sanitization import _sanitize_surrogates
+             pasted_text = _sanitize_surrogates(pasted_text)
+diff --git a/hermes_cli/cli_tui_runtime_mixin.py b/hermes_cli/cli_tui_runtime_mixin.py
+index b8f9f2be70..388ac0a4be 100644
+--- a/hermes_cli/cli_tui_runtime_mixin.py
++++ b/hermes_cli/cli_tui_runtime_mixin.py
+@@ -20,6 +20,7 @@ from contextlib import suppress
+ from hermes_constants import get_hermes_home
+ from prompt_toolkit.application import Application
+ from rich.markup import escape as _escape
++from hermes_cli.skin_sounds import play_skin_sound, stop_skin_sound
+ 
+ # Log-record parity with the origin module.
+ logger = logging.getLogger("cli")
+@@ -334,6 +335,14 @@ class CLITuiRuntimeMixin:
+             print(f"Error: {exc}", file=sys.stderr)
+             raise SystemExit(2) from None
+         self.show_banner()
++        # Hermes Olympus welcome sound
++        try:
++            from hermes_cli.skin_engine import get_active_skin
++            _s = get_active_skin().sounds or {}
++            if _s.get("enabled"):
++                play_skin_sound("welcome", _s)
++        except Exception:
++            logger.debug("welcome sound skipped", exc_info=True)
+         self._show_security_advisories()
+ 
+         # First-run: an unconfigured install routes into provider onboarding instead of
+@@ -552,8 +561,19 @@ class CLITuiRuntimeMixin:
+ 
+     def _tui_shutdown(self):
+         """Teardown after the app exits: interrupt agent, stop voice/pet, persist + close session, cleanup, exit summary."""
++        try:
++            stop_skin_sound()  # no purr loop may outlive Hermes; before goodbye
++        except Exception:
++            pass
+         from cli import _DIM, _RST, _cprint, _invoke_interrupted_session_end, _run_cleanup, set_approval_callback, set_secret_capture_callback, set_sudo_password_callback
+         user_exit, self._should_exit = self._should_exit, True
++        # Hermes Olympus goodbye sound + sleeping-cat graphic (deduplicated with _print_exit_summary)
++        try:
++            from hermes_cli.skin_engine import get_active_goodbye
++            from hermes_cli.banner import emit_skin_goodbye
++            emit_skin_goodbye(self, get_active_goodbye(""))
++        except Exception:
++            logger.debug("goodbye skin hook skipped", exc_info=True)
+         # First, before anything that can hang or be cut short by the exit watchdog: a pane back at its
+         # shell must not keep listing Hermes as an agent (OSC 7501 idle/done outlive the process).
+         self._clear_program_status()
+diff --git a/hermes_cli/skin_engine.py b/hermes_cli/skin_engine.py
+index ce221ef564..dfde8f26f0 100644
+--- a/hermes_cli/skin_engine.py
++++ b/hermes_cli/skin_engine.py
+@@ -28,6 +28,27 @@ class SkinConfig:
+     banner_logo: str = ""    # Rich-markup ASCII art logo (replaces HERMES_AGENT_LOGO)
+     banner_hero: str = ""    # Rich-markup hero art (replaces HERMES_CADUCEUS)
+     custom_css: str = ""     # Raw CSS injected as a <style> tag on the desktop GUI (32 KiB cap)
++    # Optional Kitty Graphics Protocol PNG rendering (falls back to Rich text
++    # banner_logo / banner_hero when not a Kitty TTY or when unset).
++    banner_logo_image: str = ""
++    banner_logo_cols: int = 0
++    banner_logo_rows: int = 0
++    banner_hero_image: str = ""
++    banner_hero_cols: int = 0
++    banner_hero_rows: int = 0
++    banner_hero_offset_x: int = 0
++    banner_hero_offset_y: int = 0
++    # Optional Kitty goodbye graphic (safe defaults, other skins unaffected).
++    banner_goodbye_image: str = ""
++    banner_goodbye_cols: int = 0
++    # Optional centered Kitty splash shown for splash_seconds during startup
++    # loading (safe default: no splash for other skins).
++    splash_image: str = ""
++    splash_seconds: float = 0
++    # Optional feline sound pack (hermes-olympus). Other skins default to {}
++    # and remain completely silent. Keys: enabled, welcome, send, purr, done,
++    # goodbye, tab, interrupt, clear, help, switch, session, approve, deny, error, empty, paste.
++    sounds: dict[str, Any] = field(default_factory=dict)
+ 
+     def get_color(self, key: str, fallback: str = "") -> str:
+         return self.colors.get(key, fallback)
+@@ -398,6 +419,27 @@ def _build_skin_config(data: dict[str, Any]) -> SkinConfig:
+     # Paired palettes are NOT merged over the default skin's blocks: an empty block means
+     # "no hand-tuned variant for that polarity" and consumers (the TUI) fall back to `colors`
+     # + automatic adaptation, which beats the default's gold light palette under a crimson skin.
++    import math
++
++    def _img_path(key: str) -> str:
++        v = str(data.get(key, "") or "")
++        return str(Path(v).expanduser()) if v else ""
++
++    def _num(key: str) -> int:
++        try:
++            return int(data.get(key) or 0)
++        except (TypeError, ValueError):
++            logger.warning("Skin '%s' has invalid numeric '%s'=%r; using 0", skin_name, key, data.get(key))
++            return 0
++
++    def _fnum(key: str) -> float:
++        try:
++            val = float(data.get(key) or 0)
++            return val if math.isfinite(val) else 0.0
++        except (TypeError, ValueError):
++            logger.warning("Skin '%s' has invalid numeric '%s'=%r; using 0", skin_name, key, data.get(key))
++            return 0.0
++
+     return SkinConfig(
+         name=skin_name, description=data.get("description", ""), colors=merged("colors"),
+         light_colors=section("light_colors"), dark_colors=section("dark_colors"),
+@@ -405,7 +447,20 @@ def _build_skin_config(data: dict[str, Any]) -> SkinConfig:
+         tool_prefix=data.get("tool_prefix", default.get("tool_prefix", "┊")),
+         tool_emojis=section("tool_emojis"), banner_logo=data.get("banner_logo", ""),
+         banner_hero=data.get("banner_hero", ""),
+-        custom_css=str(data.get("customCSS", "")).strip()[:32768])
++        custom_css=str(data.get("customCSS", "")).strip()[:32768],
++        banner_logo_image=_img_path("banner_logo_image"),
++        banner_logo_cols=_num("banner_logo_cols"),
++        banner_logo_rows=_num("banner_logo_rows"),
++        banner_hero_image=_img_path("banner_hero_image"),
++        banner_hero_cols=_num("banner_hero_cols"),
++        banner_hero_rows=_num("banner_hero_rows"),
++        banner_hero_offset_x=_num("banner_hero_offset_x"),
++        banner_hero_offset_y=_num("banner_hero_offset_y"),
++        banner_goodbye_image=_img_path("banner_goodbye_image"),
++        banner_goodbye_cols=_num("banner_goodbye_cols"),
++        splash_image=_img_path("splash_image"),
++        splash_seconds=_fnum("splash_seconds"),
++        sounds=section("sounds"))
+ 
+ 
+ def list_skins() -> list[dict[str, str]]:
+diff --git a/hermes_cli/skin_sounds.py b/hermes_cli/skin_sounds.py
+new file mode 100644
+index 0000000000..41f8e9e118
+--- /dev/null
++++ b/hermes_cli/skin_sounds.py
+@@ -0,0 +1,332 @@
++"""Hermes Olympus feline sound pack — non-blocking audio player for skin sounds.
++
++Plays WAV files via subprocess.Popen (or stdlib winsound on native Windows) so
++playback never blocks the TUI typing loop. Tracks any looping purr process and
++cleanly terminates it on thinking end, Ctrl+C, or Hermes exit (atexit registered).
++"""
++
++from __future__ import annotations
++
++import atexit
++import logging
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import threading
++import time
++from typing import Optional
++
++logger = logging.getLogger(__name__)
++
++# Candidate CLI audio players across Linux and macOS, in preference order.
++_PLAYERS: tuple[str, ...] = (
++    "pw-play",      # Linux PipeWire
++    "paplay",       # Linux PulseAudio
++    "mpv",          # Cross-platform (--no-video --loop=inf)
++    "ffplay",       # Cross-platform (-nodisp -loop 0)
++    "aplay",        # Linux ALSA
++    "afplay",       # macOS built-in audio player
++)
++
++_UNSET = object()
++_player_cache: object = _UNSET
++_WIN_FALLBACK = "__winsound__"
++_POPEN_KW: dict[str, object] = (
++    {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
++    if sys.platform == "win32"
++    else {}
++)
++
++
++def _detect_player() -> Optional[str]:
++    """Return the first available audio player (CLI or Windows winsound), cached."""
++    global _player_cache
++    if _player_cache is not _UNSET:
++        return _player_cache  # type: ignore[return-value]
++    for player in _PLAYERS:
++        if shutil.which(player) is not None:
++            _player_cache = player
++            return player
++    if sys.platform == "win32":
++        try:
++            import winsound  # noqa: F401
++            _player_cache = _WIN_FALLBACK
++            return _WIN_FALLBACK
++        except Exception:
++            pass
++    _player_cache = None
++    return None
++
++
++def _player_cmd(player: str, path: str, loop: bool = False) -> tuple[list[str], bool]:
++    """Return ``(argv, native_loop)`` for playing ``path`` with ``player``."""
++    if loop and player not in ("mpv", "ffplay"):
++        # Prefer a player with native gapless looping when available.
++        for cand in ("mpv", "ffplay"):
++            if shutil.which(cand) is not None:
++                player = cand
++                break
++    if player == "mpv":
++        cmd = [player, "--no-video", "--no-terminal", "--really-quiet"]
++        if loop:
++            cmd.append("--loop=inf")
++        return cmd + [path], loop
++    if player == "ffplay":
++        cmd = [player, "-nodisp", "-nostdin", "-autoexit", "-loglevel", "quiet"]
++        if loop:
++            cmd += ["-loop", "0"]
++        return cmd + [path], loop
++    if player == "aplay":
++        return [player, "-q", path], False
++    return [player, path], False
++
++
++def _spawn_audio(cmd: list[str]) -> subprocess.Popen:
++    """Spawn an audio CLI silently without console flashes or terminal I/O."""
++    return subprocess.Popen(
++        cmd,
++        stdin=subprocess.DEVNULL,
++        stdout=subprocess.DEVNULL,
++        stderr=subprocess.DEVNULL,
++        **_POPEN_KW,
++    )
++
++
++def _terminate_proc(proc: Optional[subprocess.Popen]) -> None:
++    """Terminate and reap a child audio process without raising."""
++    if proc is None:
++        return
++    try:
++        proc.terminate()
++    except Exception:
++        pass
++    try:
++        proc.wait(timeout=0.25)
++    except subprocess.TimeoutExpired:
++        try:
++            proc.kill()
++            proc.wait(timeout=0.25)
++        except Exception:
++            pass
++    except Exception:
++        pass
++
++
++# --------------------------------------------------------------------------- #
++# Public API (used by cli.py / TUI mixins)
++# --------------------------------------------------------------------------- #
++
++_purr_loop_lock = False  # compat flag, kept in sync with _loop_proc / _loop_active
++_loop_lock = threading.Lock()
++_state_lock = threading.Lock()
++_loop_proc: Optional[subprocess.Popen] = None
++_loop_stop_event: Optional[threading.Event] = None
++_loop_timer: Optional[threading.Timer] = None
++_loop_gen: int = 0
++_LOOP_WATCHDOG_SECONDS = 180.0  # safety auto-stop for a leaked loop; tests may override
++_purr_proc: Optional[subprocess.Popen] = None  # compat alias, kept in sync with _loop_proc
++_oneshot_procs: list[subprocess.Popen] = []
++_last_played: dict[str, float] = {}  # event -> monotonic time of last play
++# Backward-compat alias (older code/tests may reference _last_play)
++_last_play = _last_played
++
++DEFAULT_COOLDOWNS: dict[str, float] = {
++    "tab": 0.12,
++    "interrupt": 0.30,
++    "clear": 0.40,
++    "help": 0.40,
++    "switch": 0.35,
++    "session": 0.50,
++    "approve": 0.25,
++    "deny": 0.25,
++    "error": 0.60,
++    "empty": 0.40,
++    "paste": 0.30,
++    "send": 0.15,
++}
++
++
++def _reap_oneshots_locked() -> None:
++    """Poll and drop finished one-shot player handles (caller holds _state_lock)."""
++    if not _oneshot_procs:
++        return
++    alive: list[subprocess.Popen] = []
++    for p in _oneshot_procs:
++        try:
++            if p.poll() is None:
++                alive.append(p)
++        except Exception:
++            pass
++    _oneshot_procs[:] = alive
++
++
++def _thread_loop_worker(cmd: list[str], gen: int, stop_ev: threading.Event) -> None:
++    """Re-launch single-shot players (pw-play/paplay/aplay/afplay) while purr is active."""
++    global _loop_proc, _purr_proc
++    while not stop_ev.is_set():
++        started = time.monotonic()
++        try:
++            proc = _spawn_audio(cmd)
++        except Exception:
++            return
++        with _loop_lock:
++            if gen != _loop_gen or stop_ev.is_set():
++                _terminate_proc(proc)
++                return
++            _loop_proc = proc
++            _purr_proc = proc
++        while not stop_ev.is_set():
++            try:
++                rc = proc.wait(timeout=0.15)
++                if rc is not None:
++                    # Abort loop if player failed or exited immediately (no audio sink).
++                    if rc != 0 or (time.monotonic() - started) < 0.25:
++                        return
++                    break
++            except subprocess.TimeoutExpired:
++                continue
++            except Exception:
++                return
++
++
++def play_skin_sound(event: str, sounds: dict, loop: bool = False, cooldown: float | None = None) -> None:
++    """Play a skin sound event non-blockingly.
++
++    ``sounds`` is the SkinConfig.sounds dict mapping event names to file paths.
++    When ``loop=True`` (used for purr), any existing purr process is stopped first.
++    Per-event cooldowns (DEFAULT_COOLDOWNS, overridable via ``cooldown``)
++    suppress rapid repeat calls; looped events are exempt.
++    """
++    global _loop_proc, _loop_stop_event, _loop_timer, _loop_gen, _purr_proc, _purr_loop_lock
++    if os.environ.get("HERMES_SKIN_SOUNDS") == "0":
++        return
++    if not sounds or not sounds.get("enabled"):
++        return
++    if not loop:
++        cd = cooldown if cooldown is not None else DEFAULT_COOLDOWNS.get(event, 0.0)
++        if cd:
++            now = time.monotonic()
++            with _state_lock:
++                if now - _last_played.get(event, 0.0) < cd:
++                    return
++                _last_played[event] = now
++    raw_path = sounds.get(event)
++    if not isinstance(raw_path, (str, os.PathLike)) or not raw_path:
++        return
++
++    try:
++        resolved = Path(raw_path).expanduser().resolve()
++        if not resolved.is_file():
++            return
++        path = str(resolved)
++    except Exception:
++        return
++
++    player = _detect_player()
++    if player is None:
++        logger.debug("skin sound '%s': no audio player found", event)
++        return
++
++    try:
++        if player == _WIN_FALLBACK:
++            import winsound
++            if loop:
++                stop_skin_sound()
++                with _loop_lock:
++                    _loop_gen += 1
++                    gen = _loop_gen
++                    _purr_loop_lock = True
++                    timer = threading.Timer(_LOOP_WATCHDOG_SECONDS, stop_skin_sound, args=(gen,))
++                    timer.daemon = True
++                    _loop_timer = timer
++                    timer.start()
++                winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_LOOP)
++            else:
++                winsound.PlaySound(path, winsound.SND_FILENAME | winsound.SND_ASYNC)
++            return
++
++        cmd, native_loop = _player_cmd(player, path, loop=loop)
++        if loop:
++            prev_proc: Optional[subprocess.Popen] = None
++            prev_stop: Optional[threading.Event] = None
++            stop_ev = threading.Event()
++            proc: Optional[subprocess.Popen] = None
++            if native_loop:
++                proc = _spawn_audio(cmd)
++            with _loop_lock:
++                if _loop_timer is not None:
++                    try:
++                        _loop_timer.cancel()
++                    except Exception:
++                        pass
++                prev_proc = _loop_proc
++                prev_stop = _loop_stop_event
++                _loop_gen += 1
++                gen = _loop_gen
++                _loop_proc = proc
++                _purr_proc = proc
++                _loop_stop_event = stop_ev
++                _purr_loop_lock = True
++                timer = threading.Timer(_LOOP_WATCHDOG_SECONDS, stop_skin_sound, args=(gen,))
++                timer.daemon = True
++                _loop_timer = timer
++                timer.start()
++            if prev_stop is not None:
++                prev_stop.set()
++            _terminate_proc(prev_proc)
++            if not native_loop:
++                worker = threading.Thread(
++                    target=_thread_loop_worker, args=(cmd, gen, stop_ev), daemon=True
++                )
++                worker.start()
++        else:
++            proc = _spawn_audio(cmd)
++            with _state_lock:
++                _reap_oneshots_locked()
++                _oneshot_procs.append(proc)
++    except Exception as exc:
++        logger.debug("skin sound '%s' failed to play: %s", event, exc)
++
++
++def stop_skin_sound(expected_gen: int | None = None) -> None:
++    """Stop any looping purr process.
++
++    With ``expected_gen``, acts only if it is still the current generation
++    (watchdog timers for superseded loops must not kill a newer purr).
++    """
++    global _loop_proc, _loop_stop_event, _loop_timer, _purr_proc, _purr_loop_lock
++    proc: Optional[subprocess.Popen] = None
++    stop_ev: Optional[threading.Event] = None
++    with _loop_lock:
++        if expected_gen is not None and expected_gen != _loop_gen:
++            return
++        if _loop_timer is not None:
++            try:
++                _loop_timer.cancel()
++            except Exception:
++                pass
++            _loop_timer = None
++        stop_ev = _loop_stop_event
++        _loop_stop_event = None
++        proc = _loop_proc
++        _loop_proc = None
++        _purr_proc = None
++        _purr_loop_lock = False
++    if stop_ev is not None:
++        stop_ev.set()
++    _terminate_proc(proc)
++    if _player_cache == _WIN_FALLBACK:
++        try:
++            import winsound
++            winsound.PlaySound(None, 0)
++        except Exception:
++            pass
++
++
++def _atexit_stop_purr() -> None:
++    stop_skin_sound()
++
++
++atexit.register(_atexit_stop_purr)
+diff --git a/tui_gateway/change_watcher.py b/tui_gateway/change_watcher.py
+index a6b6518590..528da631a1 100644
+--- a/tui_gateway/change_watcher.py
++++ b/tui_gateway/change_watcher.py
+@@ -43,12 +43,26 @@ def skin_payload(config: dict) -> dict:
+         from hermes_cli.skin_engine import init_skin_from_config, get_active_skin
+         init_skin_from_config(config)
+         skin = get_active_skin()
++        # Banner PNGs (kitty graphics in CLI + TUI): only advertise expanded paths
++        # that exist on disk, so image-less skins keep the text-art fallback.
++        def _img(key: str) -> str:
++            p = str(getattr(skin, key, "") or "")
++            ep = os.path.expanduser(p) if p else ""
++            return ep if ep and os.path.isfile(ep) else ""
++
+         # light/dark are paired palettes: the TUI prefers the block matching terminal polarity.
+         return {
+             "name": skin.name, "colors": skin.colors,
+             "light_colors": skin.light_colors, "dark_colors": skin.dark_colors,
+             "branding": skin.branding, "banner_logo": skin.banner_logo,
+-            "banner_hero": skin.banner_hero, "tool_prefix": skin.tool_prefix,
++            "banner_hero": skin.banner_hero,
++            "banner_logo_image": _img("banner_logo_image"),
++            "banner_logo_cols": int(getattr(skin, "banner_logo_cols", 0) or 0),
++            "banner_logo_rows": int(getattr(skin, "banner_logo_rows", 0) or 0),
++            "banner_hero_image": _img("banner_hero_image"),
++            "banner_hero_cols": int(getattr(skin, "banner_hero_cols", 0) or 0),
++            "banner_hero_rows": int(getattr(skin, "banner_hero_rows", 0) or 0),
++            "tool_prefix": skin.tool_prefix,
+             "help_header": (skin.branding or {}).get("help_header", ""),
+             # Raw user CSS for the desktop GUI's <style> tag (32 KiB cap in the skin engine).
+             "customCSS": skin.custom_css}
+diff --git a/tui_gateway/contracts/events.py b/tui_gateway/contracts/events.py
+index a44f286a79..f0ed5f2f10 100644
+--- a/tui_gateway/contracts/events.py
++++ b/tui_gateway/contracts/events.py
+@@ -46,6 +46,12 @@ class SkinPayload(OpenPayload):
+     branding: dict[str, str] = Field(default_factory=dict)
+     banner_logo: str = ""
+     banner_hero: str = ""
++    banner_logo_image: str = ""
++    banner_logo_cols: int = 0
++    banner_logo_rows: int = 0
++    banner_hero_image: str = ""
++    banner_hero_cols: int = 0
++    banner_hero_rows: int = 0
+     tool_prefix: str = ""
+     help_header: str = ""
+     #: Owning profile name stamped on multiplexed host-scoped broadcasts.
+diff --git a/ui-tui/src/app/createGatewayEventHandler.ts b/ui-tui/src/app/createGatewayEventHandler.ts
+index 773ced0dd4..0a236e2bc5 100644
+--- a/ui-tui/src/app/createGatewayEventHandler.ts
++++ b/ui-tui/src/app/createGatewayEventHandler.ts
+@@ -155,13 +155,18 @@ const themeForSkin = (s: GatewaySkin) => {
+ 
+   const colors = paired && Object.keys(paired).length ? { ...(s.colors ?? {}), ...paired } : (s.colors ?? {})
+ 
++  const imgSpec = (path?: string, cols?: number, rows?: number) =>
++    path ? { path, cols: cols ?? 0, rows: rows ?? 0 } : undefined
++
+   return fromSkin(
+     colors,
+     s.branding ?? {},
+     s.banner_logo ?? '',
+     s.banner_hero ?? '',
+     s.tool_prefix ?? '',
+-    s.help_header ?? ''
++    s.help_header ?? '',
++    imgSpec(s.banner_logo_image, s.banner_logo_cols, s.banner_logo_rows),
++    imgSpec(s.banner_hero_image, s.banner_hero_cols, s.banner_hero_rows)
+   )
+ }
+ 
+@@ -214,11 +219,16 @@ const themesEqual = (a: Theme, b: Theme) => {
+     }
+   }
+ 
++  const imgEq = (x?: Theme['bannerLogoImage'], y?: Theme['bannerLogoImage']) =>
++    x?.path === y?.path && (x?.cols ?? 0) === (y?.cols ?? 0) && (x?.rows ?? 0) === (y?.rows ?? 0)
++
+   return (
+     a.brand.name === b.brand.name &&
+     a.brand.prompt === b.brand.prompt &&
+     a.bannerLogo === b.bannerLogo &&
+-    a.bannerHero === b.bannerHero
++    a.bannerHero === b.bannerHero &&
++    imgEq(a.bannerLogoImage, b.bannerLogoImage) &&
++    imgEq(a.bannerHeroImage, b.bannerHeroImage)
+   )
+ }
+ 
+diff --git a/ui-tui/src/components/branding.tsx b/ui-tui/src/components/branding.tsx
+index 587ae312c1..56dcf0e0c6 100644
+--- a/ui-tui/src/components/branding.tsx
++++ b/ui-tui/src/components/branding.tsx
+@@ -6,11 +6,14 @@ import unicodeSpinners from 'unicode-animations'
+ 
+ import { artWidth, caduceus, CADUCEUS_WIDTH, logo, LOGO_WIDTH } from '../banner.js'
+ import { useT } from '../i18n/useT.js'
++import { bannerHeroCols, bannerImageGrid, bannerLogoCols, readPngAspect } from '../lib/bannerImage.js'
++import { detectTerminalGraphics } from '../lib/terminalGraphics.js'
+ import { flat } from '../lib/text.js'
+ import type { Theme } from '../theme.js'
+ import type { PanelSection } from '../types.js'
+ 
+ import { Accordion } from './accordion.js'
++import { InlineImage } from './inlineImage.js'
+ import { ShimmerRows } from './loaders.js'
+ import { WidgetGrid } from './widgetGrid.js'
+ 
+@@ -105,13 +108,38 @@ function CompactBanner({ cols, t }: { cols: number; t: Theme }) {
+ 
+ export function Banner({ maxWidth, t }: { maxWidth?: number; t: Theme }) {
+   const T = useT().chatBits.branding
+-  const term = useStdout().stdout?.columns ?? 80
++  const stdout = useStdout().stdout
++  const term = stdout?.columns ?? 80
++  const termRows = stdout?.rows ?? 40
+   const cols = Math.max(1, Math.min(term, maxWidth ?? term))
+ 
+   if (cols < HIDE_BELOW) {
+     return null
+   }
+ 
++  // Skin logo PNG (Kitty only): the gateway engine sizes/transmits it; the
++  // text-art tiers below stay the fallback for every other terminal/skin.
++  // Plain flowing Box (not WidgetGrid): the grid measures children once, so
++  // the async image pop-in would paint over the panel below it.
++  const logoImg = t.bannerLogoImage
++  if (detectTerminalGraphics() === 'kitty' && logoImg?.path && cols >= 95) {
++    // Shrink on short terminals so banner+panel fits without clipping the top.
++    const c0 = bannerLogoCols(cols, logoImg.cols)
++    const c = termRows < 44 ? Math.max(16, Math.floor(c0 * (termRows / 44))) : c0
++    const aspect = readPngAspect(logoImg.path)
++    const estRows = aspect ? bannerImageGrid(c, aspect).rows : undefined
++    return (
++      <Box flexDirection="column" marginBottom={1} width={cols}>
++        <Box justifyContent="center" minHeight={estRows} width="100%">
++          <InlineImage cols={c} key={`${logoImg.path}:${c}`} path={logoImg.path} revision={`${logoImg.path}:${c}`} />
++        </Box>
++        <Text color={t.color.muted} wrap="truncate-end">
++          {t.brand.icon} {T.tagFull}
++        </Text>
++      </Box>
++    )
++  }
++
+   const logoLines = logo(t.color, t.bannerLogo || undefined)
+   const logoW = t.bannerLogo ? artWidth(logoLines) : LOGO_WIDTH
+ 
+@@ -365,9 +393,28 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
+   // terminal equivalent of the desktop pane shell's fixed-vs-flex tracks.
+   // Narrow drops to a single flexible track. Track math reproduces the old
+   // hand-rolled widths exactly: usable = (leftW + 2 + w) - gap = leftW + w.
++  // Skin hero PNG (Kitty only, wide layout only): sized to the hero track;
++  // the engine aspect-locks the rows. Text caduceus stays the fallback.
++  const heroImg = t.bannerHeroImage
++  const showHeroImg = detectTerminalGraphics() === 'kitty' && !!heroImg?.path
++  const heroImgCols = showHeroImg ? Math.min(bannerHeroCols(cols, heroImg!.cols || 42), leftW) : 0
++  const heroAspect = showHeroImg && heroImgCols >= 8 ? readPngAspect(heroImg!.path) : null
++  const heroEstRows = heroAspect ? bannerImageGrid(heroImgCols, heroAspect).rows : undefined
++
+   const heroColumn = wide ? (
+-    <Box flexDirection="column" width="100%">
+-      <ArtLines lines={heroLines} />
++    <Box alignItems={showHeroImg ? 'center' : undefined} flexDirection="column" width="100%">
++      {showHeroImg && heroImgCols >= 8 ? (
++        <Box minHeight={heroEstRows}>
++          <InlineImage
++            cols={heroImgCols}
++            key={`${heroImg!.path}:${heroImgCols}`}
++            path={heroImg!.path}
++            revision={`${heroImg!.path}:${heroImgCols}`}
++          />
++        </Box>
++      ) : (
++        <ArtLines lines={heroLines} />
++      )}
+       <Text />
+ 
+       <Text color={t.color.accent}>
+diff --git a/ui-tui/src/lib/bannerImage.ts b/ui-tui/src/lib/bannerImage.ts
+new file mode 100644
+index 0000000000..d983fdf0cc
+--- /dev/null
++++ b/ui-tui/src/lib/bannerImage.ts
+@@ -0,0 +1,110 @@
++/**
++ * Cell-grid sizing for skin banner PNGs (hero/logo) in the TUI.
++ *
++ * The gateway image engine (`agent/terminal_image.py::_grid_for`) is the
++ * authority that aspect-locks the actual placement: given a column budget it
++ * derives rows from the PNG aspect at the nominal 8x16 cell (`cellAspect`
++ * 0.5) and back-solves columns when the row cap binds, so art is never
++ * squashed. These helpers only pick the column budget per terminal width
++ * tier (matching the classic CLI's caps in `hermes_cli/banner.py`); the
++ * engine then applies its own 64x16 caps on top.
++ */
++
++import { closeSync, openSync, readSync, statSync } from 'node:fs'
++
++export const BANNER_CELL_ASPECT = 0.5
++export const BANNER_IMAGE_MAX_ROWS = 16
++
++const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10]
++
++/** Aspect (h/w) from the first 24 bytes of a PNG (8-byte signature + IHDR length/type + w/h). */
++export function pngAspectFromBytes(bytes: Uint8Array): number | null {
++  if (bytes.length < 24 || PNG_SIGNATURE.some((b, i) => bytes[i] !== b)) {
++    return null
++  }
++  if (bytes[12] !== 73 || bytes[13] !== 72 || bytes[14] !== 68 || bytes[15] !== 82) {
++    return null // not IHDR
++  }
++  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
++  const w = view.getUint32(16)
++  const h = view.getUint32(20)
++  return w > 0 && h > 0 ? h / w : null
++}
++
++/** Sync-read just the PNG header for `path` and return its aspect, or null on any failure.
++ *  Cached per (path, mtimeMs, size): branding.tsx calls this on every render, and Ink
++ *  re-renders on every streamed token — without the cache each render paid open+read+close. */
++const _aspectCache = new Map<string, number | null>()
++
++export function readPngAspect(path: string): number | null {
++  let aspect: number | null = null
++  try {
++    const st = statSync(path)
++    const cacheKey = `${path}:${st.mtimeMs}:${st.size}`
++    const cached = _aspectCache.get(cacheKey)
++    if (cached !== undefined) {
++      return cached
++    }
++    const fd = openSync(path, 'r')
++    try {
++      const buf = Buffer.alloc(24)
++      if (readSync(fd, buf, 0, 24, 0) >= 24) {
++        aspect = pngAspectFromBytes(new Uint8Array(buf))
++      }
++    } finally {
++      closeSync(fd)
++    }
++    if (_aspectCache.size >= 64) {
++      _aspectCache.clear()
++    }
++    _aspectCache.set(cacheKey, aspect)
++  } catch {
++    aspect = null
++  }
++  return aspect
++}
++
++export interface BannerImageGrid {
++  cols: number
++  rows: number
++}
++
++/** Aspect-locked grid for `cols` at image aspect `h/w`, mirroring the engine's back-solve. */
++export function bannerImageGrid(
++  cols: number,
++  aspectHW: number,
++  maxRows: number = BANNER_IMAGE_MAX_ROWS,
++  cellAspect: number = BANNER_CELL_ASPECT
++): BannerImageGrid {
++  let c = Math.max(1, Math.round(cols))
++  let r = Math.max(1, Math.round(c * aspectHW * cellAspect))
++  if (r > maxRows) {
++    r = Math.max(1, maxRows)
++    c = Math.max(1, Math.round(r / (aspectHW * cellAspect)))
++  }
++  return { cols: c, rows: r }
++}
++
++/** Logo column budget: skins request ~66, but the TUI caps at 44 so the
++ *  async image pop-in never overflows the banner into the panel below. */
++export function bannerLogoCols(termCols: number, reqCols: number): number {
++  return Math.max(8, Math.min(reqCols || 66, termCols - 6, 44))
++}
++
++/**
++ * Hero column budget per width tier. Returns 0 below the compact floor, where
++ * the TUI hides the hero column entirely (text fallback in narrow layouts).
++ */
++export function bannerHeroCols(termCols: number, reqCols: number): number {
++  const req = reqCols || 42
++  if (termCols >= 126) {
++    return Math.max(8, Math.min(req, 46, termCols - 84))
++  }
++  if (termCols >= 104) {
++    return Math.max(8, Math.min(req, Math.max(24, termCols - 80)))
++  }
++  if (termCols >= 80) {
++    return Math.max(8, Math.min(24, Math.max(18, Math.floor(termCols * 0.28))))
++  }
++  return 0
++}
+diff --git a/ui-tui/src/theme.ts b/ui-tui/src/theme.ts
+index 4122a623d7..6b8b608259 100644
+--- a/ui-tui/src/theme.ts
++++ b/ui-tui/src/theme.ts
+@@ -60,11 +60,21 @@ export interface ThemeBrand {
+   helpHeader: string
+ }
+ 
++/** A skin banner PNG as the gateway advertised it: local path + requested cell grid.
++ *  Absent for skins that only ship text art — renderers must fall back to `bannerLogo`/`bannerHero`. */
++export interface BannerImageSpec {
++  path: string
++  cols: number
++  rows: number
++}
++
+ export interface Theme {
+   color: ThemeColors
+   brand: ThemeBrand
+   bannerLogo: string
+   bannerHero: string
++  bannerLogoImage?: BannerImageSpec
++  bannerHeroImage?: BannerImageSpec
+ }
+ 
+ // ── Color math ───────────────────────────────────────────────────────
+@@ -843,7 +853,9 @@ export function fromSkin(
+   bannerLogo = '',
+   bannerHero = '',
+   toolPrefix = '',
+-  helpHeader = ''
++  helpHeader = '',
++  bannerLogoImage?: BannerImageSpec,
++  bannerHeroImage?: BannerImageSpec
+ ): Theme {
+   // Polarity: the skin's own canvas when it authors one (see skinIsLight);
+   // otherwise live host detection (not the module-load snapshot — by the time
+@@ -963,7 +975,9 @@ export function fromSkin(
+       },
+ 
+       bannerLogo,
+-      bannerHero
++      bannerHero,
++      bannerLogoImage,
++      bannerHeroImage
+     },
+     process.env,
+     isLight

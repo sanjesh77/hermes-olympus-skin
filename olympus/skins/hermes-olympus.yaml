@@ -1,0 +1,272 @@
+name: hermes-olympus
+description: Hermes Olympus — TrueColor winged messenger cat hero and golden
+  laurel logo
+
+colors:
+  banner_border: '#D4A442'
+  banner_title: '#FFD76A'
+  banner_accent: '#FF9EBB'
+  banner_dim: '#C4AC84'
+  banner_text: '#FFF5E4'
+  ui_accent: '#FFD76A'
+  ui_primary: '#FFD76A'
+  ui_text: '#FFF5E4'
+  ui_label: '#5EEAD4'
+  ui_tool: '#FFC94D'
+  ui_thinking: '#B39DD8'
+  ui_border: '#8C6A34'
+  ui_ok: '#7ED99C'
+  ui_error: '#FF6B8A'
+  ui_warn: '#FFB86C'
+  prompt: '#FFD76A'
+  input_rule: '#A67C2E'
+  response_border: '#D4A442'
+  background: '#17110C'
+  selection_bg: '#57401E'
+  shell_dollar: '#FF9EBB'
+  diff_added: '#7ED99C'
+  diff_removed: '#FF6B8A'
+  diff_added_word: '#A8EBC0'
+  diff_removed_word: '#FFA3BC'
+  syntax_string: '#F2D492'
+  syntax_number: '#5EEAD4'
+  syntax_keyword: '#FF9EBB'
+  syntax_comment: '#A69175'
+  status_bar_bg: '#1D1712'
+  status_bar_text: '#F5E9D6'
+  status_bar_strong: '#FFD76A'
+  status_bar_dim: '#A69175'
+  status_bar_good: '#7ED99C'
+  status_bar_warn: '#FFB86C'
+  status_bar_bad: '#FF9EBB'
+  status_bar_critical: '#FF6B8A'
+  voice_status_bg: '#1D1712'
+  completion_menu_bg: '#1F1914'
+  completion_menu_current_bg: '#4A361B'
+  completion_menu_meta_bg: '#261F18'
+  completion_menu_meta_current_bg: '#5E4522'
+  session_label: '#FF9EBB'
+  session_border: '#8C7355'
+
+spinner:
+  waiting_faces:
+  - (=^･ω･^=)✦
+  - (=^･ｪ･^=)✧
+  - (=^･ᴥ･^=)⋆
+  - (^･o･^=)♡✦
+  - (=^･ω･^=)✧
+  - (-^･ω･^-)✦
+  thinking_faces:
+  - (=✧ω✧=)⚡
+  - (=⚡ω⚡=)✦
+  - (=^･ω･^=)✦
+  - (=^･ｪ･^=)✧
+  - (=✧･ω･✧=)✧
+  - (=^･‿･^=)⋆
+  thinking_verbs:
+  - fluttering temple wings
+  - sealing wax scrolls
+  - gliding over Olympus
+  - polishing the caduceus
+  - kneading golden clouds
+  - pouncing on solutions
+  - weaving Greek meanders
+  - delivering divine parcels
+  - brushing stardust off scrolls
+  - tuning the lyre strings
+  - chasing sunbeam drafts
+  - folding thunderclouds
+  wings:
+  - [⟨«✦, ✦»⟩]
+  - [⟨«✧, ✧»⟩]
+  - [⟨«⋆, ⋆»⟩]
+  - [⟨«♡, ♡»⟩]
+  - [⟨⟨✦, ✦⟩⟩]
+  - [⟨«✶, ✶»⟩]
+
+branding:
+  agent_name: Hermes Olympus
+  welcome: '[bold #FFD76A]✦[/] [#FFF5E4]The Swift Messenger has landed. Ask anything
+    or run[/] [bold #5EEAD4]/help[/] [#FFF5E4]for commands.[/] [bold #FF9EBB]✦[/]'
+  goodbye: Wings tucked, paws curled. Until the next scroll!
+  response_label: ' ✦ HERMES · THE SWIFT MESSENGER ✦ '
+  prompt_symbol: '✦ ❯ '
+  help_header: (=^･ω･^=) Olympian Messenger Commands
+
+tool_prefix: ┊
+
+tool_emojis:
+  terminal: ✦
+  web_search: ◎
+  read_file: ◇
+  write_file: ◆
+  search_files: ◈
+  execute_code: ⚡
+  browser_navigate: ✧
+  delegate_task: ▣
+  mixture_of_agents: ⚗
+  memory: ◐
+  clarify: '?'
+  cronjob: ↻
+  process: ⚙
+  todo: ☐
+
+  process_manage: ⚙
+  patch: ▣
+  web_extract: ◎
+  browser_snapshot: ✧
+  browser_console: ◆
+  browser_get_images: ◉
+  browser_exec: ✧
+  browser_vault: ◆
+  browser_cdp: ✧
+  browser_dialog: ✧
+  tool_search: ◈
+  tool_describe: ◇
+  tool_call: ⚡
+  cronjob_manage: ↻
+  todo_list: ☐
+  skill_view: ◇
+  skills_list: ◇
+  skill_manage: ◆
+  vision_analyze: ◉
+  text_to_speech: ♪
+  session_search: ◈
+  computer_use: ✧
+  manage_connections: ◎
+banner_logo: |2
+                                                                   [#fcdc4e]▄[/][#c49c40 on #d6ac40]▀[/] [#ecc248]▄[/][#ffea5c]▄[/][#deb848]▄[/]        [#e0bc4c]▄[/][#ffea5c]▄[/][#ecbc42]▄[/] [#c89c3a on #dcb440]▀[/][#fad84c]▄[/]                                
+                                                               [#d0a434]▄[/][#dab244 on #fcd24a]▀[/] [#d89c28 on #d09024]▀[/][#e8b036 on #d49426]▀[/][#985e18 on #ca9c34]▀[/][#cc8c1c on #c8a040]▀[/][#e8b834]▀[/][#d2a83e]▀[/]          [#d8b044]▀[/][#e8b234]▀[/][#c88416 on #c89c34]▀[/][#9e641a on #cc9a32]▀[/][#ecb438 on #d89428]▀[/][#d49428 on #cc8a20]▀[/] [#d8b244 on #fcd450]▀[/][#d4a438]▄[/]                            
+                                    [#e4cca8]▄[/]                        [#b08034 on #f4ca48]▀[/] [#e0a434 on #ce8e2c]▀[/][#cc9430 on #d49e34]▀[/][#a67828 on #d2a238]▀[/][#b0701c on #e8c44c]▀[/][#cc841c on #b88430]▀[/][#e8b032]▀[/][#e4bc40]▀[/][#b6822c]▀[/]     [#ecc24e]▄[/][#eac048]▄[/]     [#b8842c]▀[/][#e8bc40]▀[/][#e8ac34]▀[/][#ca8420 on #bc8c2c]▀[/][#b4741c on #ecc244]▀[/][#b08428 on #d4a238]▀[/][#ce9430 on #d49c30]▀[/][#dca432 on #cc8824]▀[/] [#a67830 on #f0c444]▀[/]                        [#e8d2ac]▄[/] 
+                                    [#ffffdc on #fce2a4]▀[/][#dcc0a4 on #ffffe8]▀[/][#d4a878]▄[/]                     [#d09e34 on #d49830]▀[/][#f8c640 on #e8a634]▀[/][#ac7822 on #b48428]▀[/][#bc8020 on #b8882a]▀[/][#c47e22 on #c89430]▀[/][#ecb43c]▀[/][#e0b43e]▀[/]     [#cea45c]▄[/]  [#f0c654]▄[/][#faf2a8 on #fff492]▀[/][#faec74 on #ffea6c]▀[/][#f0bc38]▄[/]  [#cca45c]▄[/]     [#e2b038]▀[/][#eaae34]▀[/][#ca8022 on #c4902c]▀[/][#c47e1c on #b07c26]▀[/][#aa6c1c on #b2761e]▀[/][#f4c03e on #e4a034]▀[/][#c4902e on #c8882c]▀[/]                     [#d8b080]▄[/][#e4c8ac on #ffffec]▀[/][#ffffd0 on #fce0a0]▀[/] 
+                                    [#eccc90 on #dcba8c]▀[/][#fff6c0 on #fff6b0]▀[/][#fffef0 on #fffad0]▀[/][#f0c680 on #fffff0]▀[/][#e4b062]▄[/]                 [#d0a03a on #e0aa38]▀[/][#d8ac40 on #e4b43c]▀[/][#b87c24]▄[/][#f0a830 on #d08828]▀[/][#d89c30 on #be781c]▀[/][#ffcc42]▀[/][#dca838]▀[/] [#c6903c]▄[/]  [#d4ac56 on #d8a442]▀[/][#e6cc6c on #e0b050]▀[/][#d4ac54]▀[/][#c89e54 on #c68c38]▀[/][#d0a850 on #cc9430]▀[/]  [#f6cc3c on #e0ae3c]▀[/][#f4c43a on #e0a836]▀[/]  [#cca050 on #c69038]▀[/][#c49c52 on #c48e40]▀[/][#d4ac5c]▀[/][#e8cc74 on #e0ac4c]▀[/][#cca04c on #cc943c]▀[/]  [#bc8838]▄[/] [#d4a030]▀[/][#ffcc40]▀[/][#dc9c32 on #c47c24]▀[/][#eca030 on #c88024]▀[/][#ac6e20]▄[/][#cca03c on #dca434]▀[/][#c69638 on #d2942c]▀[/]                 [#dea86a]▄[/][#f4d088 on #fffff2]▀[/][#fffff0 on #fff4ce]▀[/][#fff2ba on #fff0ac]▀[/][#eecc90 on #deb888]▀[/] 
+                                   [#e6c8a0]▄[/][#d0b086]▄[/][#f8e0ac on #b87c3c]▀[/][#ffe28c on #fce0a4]▀[/][#fcf8c4 on #ffdc8c]▀[/][#ffffd4 on #f4e294]▀[/][#e4b888 on #fff8bc]▀[/][#e6cea0]▄[/][#906434 on #783010]▀[/][#d0b888 on #dab05c]▀[/][#cab086 on #fff478]▀[/][#c8b07c on #ffec6c]▀[/][#ccb070 on #d6a848]▀[/][#905c28 on #90420e]▀[/]  [#a47c44 on #804014]▀[/][#ccb684 on #fad86c]▀[/][#c8ac7a on #fff070]▀[/][#ccb480 on #ffec74]▀[/][#c8ac6a on #cc8c38]▀[/][#84481c on #944c12]▀[/] [#d49028]▀[/][#e09a2c on #e29424]▀[/][#bc7c24 on #d8982c]▀[/][#cc9830 on #ffc03c]▀[/][#e8b840 on #d89828]▀[/]   [#c0802c]▀[/][#c48e34]▀[/][#ca9038]▀[/] [#b0722c]▀[/] [#cc9030]▀[/][#c88428]▀[/]      [#ca8e38]▀[/][#c88e36]▀[/] [#aa6824]▀[/] [#c48834]▀[/][#bc8838]▀[/][#bc8030]▀[/]   [#dea630 on #d89628]▀[/][#c89430 on #fab636]▀[/][#bc8230 on #d89c34]▀[/][#dc9830 on #e0942e]▀[/][#c87c20]▀[/]       [#bca478]▄[/][#f0da88]▄[/][#fee47c]▄[/][#f6e07e]▄[/][#ccb06a]▄[/][#c4ac82]▄[/][#a07448]▄[/] [#e4cca4]▄[/][#dab288 on #fff4c0]▀[/][#ffffd0 on #f4e090]▀[/][#fcf4bc on #fcd88c]▀[/][#fcdc90 on #fae0a0]▀[/][#f8e4b8 on #bc8040]▀[/][#d8b892]▄[/][#e8caa4]▄[/]
+                                   [#dcb682 on #ba8854]▀[/][#ffffe6 on #fce0b0]▀[/][#e0c898 on #fffad6]▀[/][#d0a464 on #f6f0b0]▀[/][#f6d094 on #e4bc76]▀[/][#ecc074 on #e4b06c]▀[/][#f0da92 on #f8e4ac]▀[/][#fff0ac on #f6e8a0]▀[/][#e4cc98 on #ecc474]▀[/][#b0803c on #be9048]▀[/][#fcdc5e on #ffdc64]▀[/][#ffe062 on #ffe870]▀[/][#b87428 on #bc782c]▀[/][#6e2404]▀[/]   [#c89c42 on #c49844]▀[/][#ffe862 on #fff070]▀[/][#f2c850 on #f4cc5c]▀[/][#9a4a10 on #904610]▀[/] [#c09856 on #b48040]▀[/][#a48058 on #fff088]▀[/][#b4884c on #fee278]▀[/][#c09858 on #f8dc82]▀[/][#bc9458 on #f2d878]▀[/][#a07e54 on #ffe478]▀[/][#a4804c on #fff080]▀[/][#a47e46 on #ffff94]▀[/][#8c5828]▄[/][#6c2c0c]▄[/][#ac8c52 on #f4cc6a]▀[/][#a48050 on #fff680]▀[/][#a88458 on #ffec84]▀[/][#b49064 on #fede7e]▀[/][#b49060 on #fcde7a]▀[/][#a27c48 on #fff684]▀[/][#80502c on #feee88]▀[/][#c0a264]▄[/]  [#92602c on #824210]▀[/][#a68650 on #f8d46e]▀[/][#a07e50 on #fff680]▀[/][#a68050 on #ffff8c]▀[/][#aa803c]▄[/]    [#9e743c]▄[/][#a8845a on #ffff92]▀[/][#a48256 on #fff280]▀[/][#a88858 on #feda7a]▀[/][#865c2e on #844418]▀[/][#7c380c]▄[/][#be9456 on #e4ba64]▀[/][#bc9450 on #fce478]▀[/][#b08448 on #fce280]▀[/][#a27e52 on #ffe890]▀[/][#b89456 on #f4dc88]▀[/][#ac885a on #ffe890]▀[/][#a88456 on #ffffa2]▀[/][#8c5c2c on #d4ac54]▀[/] [#9c703c]▄[/][#d6b872 on #fff074]▀[/][#fffa82 on #eabc44]▀[/][#e8ba54 on #78340c]▀[/][#be7824 on #702404]▀[/][#c68630 on #883404]▀[/][#f6d878 on #a25410]▀[/][#ffff98 on #ecce70]▀[/][#b88440 on #c09048]▀[/][#e4cca0 on #dcb478]▀[/][#ffe8a8 on #f2e29e]▀[/][#ecd490 on #f4dca0]▀[/][#ecbc78 on #dca464]▀[/][#f4c88e on #e0b872]▀[/][#d09c5c on #f8f0b0]▀[/][#e0ca94 on #fff8d2]▀[/][#ffffe8 on #fcdaa8]▀[/][#dcb888]▀[/]
+                                    [#d4ac80]▀[/][#ffecb4 on #d8b080]▀[/][#fae8b0 on #fadca8]▀[/][#fff6b6 on #f6d498]▀[/][#ecc480 on #ecc47c]▀[/][#d89c58 on #e8ce7c]▀[/][#f8e29e on #e0b468]▀[/][#eccc88 on #e0b076]▀[/][#b88038 on #b68038]▀[/][#ffe46c on #ffe870]▀[/][#ffee78 on #fffc92]▀[/][#ba7628 on #b46c22]▀[/][#802e02]▄[/]   [#c09440 on #be9240]▀[/][#fffc82 on #ffff9c]▀[/][#f4d466 on #f2d87a]▀[/][#80380c on #84400c]▀[/] [#a46828 on #905622]▀[/][#ecc45a on #f0c458]▀[/][#ffe254 on #fff674]▀[/][#b8802c on #be8438]▀[/][#843400 on #621604]▀[/][#964808]▀[/][#a45a14]▀[/][#ecc868 on #924c18]▀[/][#a87838 on #a0581c]▀[/] [#b47834 on #b07e38]▀[/][#fff06c on #fff880]▀[/][#f0c850 on #f8d868]▀[/][#884004 on #74340c]▀[/][#863600]▀[/][#b47424 on #6c1e00]▀[/][#fcea72 on #d8ac50]▀[/][#ffff90 on #ffff8c]▀[/][#b28c48 on #e8c46c]▀[/]  [#bc8036 on #b4843a]▀[/][#ffee6c on #fff088]▀[/][#ffea5e on #fae470]▀[/][#e0bc60 on #fff080]▀[/][#8c5c28]▄[/]  [#845220]▄[/][#d4b462 on #ffee94]▀[/][#ffe65c on #f8de80]▀[/][#ffe050 on #fff278]▀[/][#bc8430 on #b8883e]▀[/] [#540c00]▀[/][#b87428 on #b4742c]▀[/][#ffe864 on #fff27e]▀[/][#f0c858 on #eecc6c]▀[/][#90480c on #a66c30]▀[/][#9c4c0c]▀[/][#984808 on #a06022]▀[/][#c28838 on #904008]▀[/][#e0bc60 on #a4601c]▀[/][#460800 on #5a1400]▀[/][#bc8c40 on #c0883c]▀[/][#fff46c on #fff88c]▀[/][#e2b44c on #fce870]▀[/][#a07434]▄[/] [#ffdc92]▄[/][#98480c on #d8b078]▀[/][#d09034 on #8c3802]▀[/][#bc8c3e on #965c2a]▀[/][#debc84 on #e0b074]▀[/][#f8e0a2 on #d8ac64]▀[/][#cc9050 on #e6cc7c]▀[/][#e8b878 on #e8c27c]▀[/][#fff0ac on #f4d094]▀[/][#f8e4a8 on #f8d8a8]▀[/][#ffecb8 on #d0aa7c]▀[/][#d0ac80]▀[/] 
+                                    [#caa274 on #c4986c]▀[/][#c8a072 on #fffeca]▀[/][#c4945c on #f4eaac]▀[/][#e4b06e on #ecd890]▀[/][#dca05c on #eac07e]▀[/][#e8be7a on #d4904c]▀[/][#fff4a6 on #d0945a]▀[/][#d8ac6e on #b89868]▀[/][#ac7632 on #e8ce88]▀[/][#fffeaa on #f4d488]▀[/][#ffffc0 on #f6d278]▀[/][#b8925a on #ffe694]▀[/][#98643e on #feeca8]▀[/][#f0dea0]▄[/][#c8b47c]▄[/][#a48458]▄[/][#bc8c3e on #d0ac5c]▀[/][#fffea4 on #ffffc4]▀[/][#f2dc88 on #f4e294]▀[/][#702a00 on #b88c4a]▀[/][#cca656 on #a46c32]▀[/][#b27a2e on #be8a3c]▀[/][#dcba58 on #e0cc78]▀[/][#ffff9c on #ffffbc]▀[/][#c2843c on #c89c50]▀[/][#88563c]▄[/][#9c8060]▄[/][#e2be7c]▄[/][#783e16]▄[/][#80340c]▀[/] [#a6702a on #a06824]▀[/][#fffe94 on #ffffac]▀[/][#fce480 on #fae898]▀[/][#7e3e10 on #702800]▀[/] [#7c4828]▄[/][#d0a04c on #f4e490]▀[/][#ffff9e on #ffffa8]▀[/][#e8c062 on #c08438]▀[/]  [#b88a48 on #bc9254]▀[/][#ffe898 on #fceca6]▀[/][#e8c674 on #c48a3e]▀[/][#ffffae on #ffffd0]▀[/][#c29850 on #f8e494]▀[/]  [#b8944c on #f8ec9c]▀[/][#feec90 on #d6ac60]▀[/][#e4bc6c on #ca9c50]▀[/][#ffffa4 on #ffffc0]▀[/][#c0944c on #bc924c]▀[/]  [#b2722c on #b87e3a]▀[/][#fffc90 on #ffffbc]▀[/][#f4d880 on #f4dc7c]▀[/][#a6682a on #a67438]▀[/][#b88e4c]▄[/][#e4b44e on #ccb068]▀[/][#70381a on #b08a4c]▀[/][#6c2408]▀[/] [#a85816 on #7c2e00]▀[/][#fcf094 on #c68836]▀[/][#fffa90 on #ffffaa]▀[/][#fff48c on #ffffa2]▀[/][#ac8c4c on #ffff98]▀[/][#b0885a on #dece78]▀[/][#e8b878 on #aa8854]▀[/][#b47844 on #c8925c]▀[/][#c48c54 on #e4b47c]▀[/][#e8c280 on #e4bc88]▀[/][#fceca4 on #d4a064]▀[/][#e4be7a on #d0945a]▀[/][#d69c5e on #eac486]▀[/][#e0b47c on #e8d898]▀[/][#c89a66 on #f4ecbe]▀[/][#c6a080 on #fffcd4]▀[/][#c89e74 on #c49468]▀[/] 
+                                     [#c8925c]▀[/][#ffd89c on #c08a50]▀[/][#ffe8a8 on #deac70]▀[/][#f4d89a on #e0b07a]▀[/][#e4b472 on #ce9c72]▀[/][#b48a52 on #bc8a40]▀[/][#e4c06c on #c49032]▀[/][#d89830 on #84440c]▀[/][#f8c43c on #ffd444]▀[/][#fcd44c on #ffd84c]▀[/][#c47e20 on #965414]▀[/][#c48020 on #68280a]▀[/][#e8b03c on #88400c]▀[/][#fcd464 on #a85410]▀[/][#ffe27c on #ae5c14]▀[/][#fad678 on #ce8414]▀[/][#fcee9c on #ecb84c]▀[/][#f4d064 on #dc9c30]▀[/][#d4983a on #96480e]▀[/][#904210]▀[/][#9e7030 on #742800]▀[/][#f6d868 on #e8a22a]▀[/][#fce87c on #fac242]▀[/][#f8da7c on #bc7210]▀[/][#fce48a on #8e4008]▀[/][#fff89e on #a86014]▀[/][#fcda80 on #dca440]▀[/][#6a2804 on #7a3a10]▀[/]  [#a46c2c on #a4702c]▀[/][#fff898 on #ffd856]▀[/][#f8e080 on #f0ba42]▀[/][#bc9864 on #e2b450]▀[/][#baa070 on #fcc650]▀[/][#ecd488 on #ffc240]▀[/][#ffec8c on #c08430]▀[/][#e4aa48 on #7e2800]▀[/][#7c3004]▀[/]  [#bc944a on #be8c34]▀[/][#fee684 on #fccc4c]▀[/][#94480c on #702802]▀[/][#f4de82 on #d09a3c]▀[/][#fffc96 on #fed24c]▀[/][#a06e36 on #d4a650]▀[/][#8c5e30 on #d2a852]▀[/][#fffc94 on #f0ba46]▀[/][#945014 on #5e1a00]▀[/][#c4984e on #ca983c]▀[/][#fffe94 on #ffe058]▀[/][#c49444 on #cc963c]▀[/] [#7c4018 on #702a08]▀[/][#e4b85c on #b6680c]▀[/][#ffec90 on #f4b83a]▀[/][#f8d86e on #e6a634]▀[/][#f6d464 on #984c08]▀[/][#f0d068 on #984408]▀[/][#fff88e on #d09030]▀[/][#b68a48 on #b48034]▀[/]   [#903800]▀[/][#ba7c2c on #7c2c00]▀[/][#f0ca54 on #984602]▀[/][#f2b844 on #d08c20]▀[/][#f2c468 on #e8a228]▀[/][#f2c85c on #e8941a]▀[/][#baa05c on #f8bc3c]▀[/][#b4885a on #c0a054]▀[/][#f0cc8a on #caa074]▀[/][#eacc90 on #e0b078]▀[/][#dcb076 on #d0a06c]▀[/][#f4dc9c on #dcac78]▀[/][#ffe6a8 on #d8a66c]▀[/][#ffd696 on #b8804c]▀[/][#c48e54]▀[/]  
+                                       [#c49458 on #cea478]▀[/][#d8b270 on #fcd8a0]▀[/][#e8c080 on #f8d098]▀[/][#a6703c on #d8a678]▀[/][#965414 on #8c4420]▀[/][#985c18 on #a4641c]▀[/][#fabc30 on #f2a828]▀[/][#fcbc30 on #f0a42c]▀[/][#9c5c14 on #a4641a]▀[/][#ae784a on #bc7e4a]▀[/][#daac64 on #e0ac62]▀[/] [#5e1c08]▀[/][#bc8222 on #bc8424]▀[/][#e09436 on #d47a14]▀[/][#d4922c on #d48e20]▀[/][#8a4e18 on #7e4212]▀[/][#eac45e on #ecbc54]▀[/][#a0682c on #d4a448]▀[/][#e09c28 on #d09024]▀[/][#f8a828 on #f0941e]▀[/][#bc7820 on #c68428]▀[/][#541004]▀[/] [#8e400c]▀[/][#884010]▀[/][#845628]▄[/] [#a67024 on #ac7828]▀[/][#fcbc3a on #f8aa2c]▀[/][#e4a42c on #ea9c24]▀[/][#6e2800 on #743810]▀[/][#aa6818 on #6c2c0a]▀[/][#f8ac28 on #e8a834]▀[/][#ecb042 on #fcb834]▀[/][#6c4420 on #c09034]▀[/]   [#bc8428 on #c08428]▀[/][#f8b834 on #f4a82a]▀[/][#642204]▀[/][#9e6020 on #783008]▀[/][#f8b434 on #e4a032]▀[/][#ecac3c on #e88814]▀[/][#f8c04c on #f4a028]▀[/][#bc741c on #98581c]▀[/][#440400]▀[/][#d09634 on #d49430]▀[/][#fcb834 on #f4a020]▀[/][#cc9030 on #cc8c24]▀[/]  [#aa6a1c on #ae7020]▀[/][#f09e24 on #ea901a]▀[/][#e49c2c on #dc8a20]▀[/][#a46c28 on #b88838]▀[/][#905224 on #fccc62]▀[/][#a24e14 on #daa44a]▀[/][#8c420e]▀[/] [#6c3814]▄[/][#986830]▄[/][#8c683c]▄[/] [#9e5a24 on #d09e58]▀[/][#883804 on #bc7e44]▀[/][#b06c1c on #742600]▀[/][#e8aa32 on #b47824]▀[/][#e4901a on #e69c28]▀[/][#eeb23a on #e8981c]▀[/][#aa8044 on #b27c2c]▀[/][#d49858 on #cc966c]▀[/][#e4b878 on #f8d094]▀[/][#d6ae6c on #f8d296]▀[/][#bc8850 on #cc9e6c]▀[/]    
+                                         [#c0804c]▀[/][#d09c60 on #e4b884]▀[/][#dca872 on #e0b07e]▀[/][#b08034 on #b4883e]▀[/][#e8941c on #ea9822]▀[/][#ec9c28 on #ee9a24]▀[/][#b07022 on #ba7828]▀[/][#ae6e38 on #661e02]▀[/]   [#b88428 on #bc8c30]▀[/][#d87812 on #ec901c]▀[/][#e09628 on #e8a02a]▀[/][#7c3c10 on #844814]▀[/][#d4a044]▀[/][#d0a040 on #a48042]▀[/][#d4982c on #f8b844]▀[/][#f09824 on #f49416]▀[/][#c0842c on #e8ae3c]▀[/][#c89838]▄[/][#c8983a]▄[/][#d09e38]▄[/][#a2803a on #ffc43a]▀[/][#e6ac42 on #c0761a]▀[/][#300604]▄[/][#b0802c on #c49c40]▀[/][#f69e24 on #f89818]▀[/][#e49420 on #f4a82a]▀[/][#7c4214 on #8c6024]▀[/] [#b87c28 on #7e3e10]▀[/][#f4a82c on #e8a230]▀[/][#f4b038 on #ee8c12]▀[/][#845824 on #ca9430]▀[/]  [#c2882a on #e4a638]▀[/][#f2a830 on #faac2a]▀[/][#8e6c2e]▄[/] [#b87220 on #803a0c]▀[/][#ffa820 on #ffc030]▀[/][#de9024 on #a86418]▀[/]  [#cc8e2e on #daa440]▀[/][#f0941c on #f69014]▀[/][#d08822 on #eea42c]▀[/]  [#a8681a on #c0903c]▀[/][#e8941c on #f8a024]▀[/][#d88c24 on #f0a02c]▀[/][#ac7832 on #d8a848]▀[/][#e0a440 on #cc9e3e]▀[/][#b4802c on #c89838]▀[/][#ecb03c]▄[/][#d2ac46 on #ffbe3a]▀[/][#a05c18 on #74360c]▀[/][#c2822c on #a86416]▀[/][#c29c44 on #f4a82c]▀[/][#987434]▄[/] [#e8b066]▀[/][#bc804a on #965c38]▀[/][#88460e on #a4742c]▀[/][#e8a42e on #f8a420]▀[/][#e88a0e on #e89014]▀[/][#b47c2c on #ac7038]▀[/][#be8858 on #deb07a]▀[/][#c08048]▀[/]      
+                                           [#886038]▄[/][#bc9454 on #e8ba58]▀[/][#f49c24 on #e48c16]▀[/][#f29014 on #e48c18]▀[/][#c0822a on #e8b43c]▀[/][#925a20]▄[/]  [#a47a38]▄[/][#d8a440 on #f4bc44]▀[/][#f89010 on #e8981a]▀[/][#fcac24 on #eca020]▀[/][#9a6220 on #d8aa3a]▀[/][#703814]▄[/][#b07c34 on #6c2606]▀[/][#d8922c on #6e2200]▀[/][#cc7e18 on #883c0e]▀[/][#d88e20 on #90440e]▀[/][#e09824 on #984e14]▀[/][#e89c26 on #803408]▀[/][#e49020 on #7c3008]▀[/][#e08c1a on #843408]▀[/][#984c0e on #7a3008]▀[/][#703812 on #602004]▀[/][#d89832 on #782800]▀[/][#d07c18 on #7c3008]▀[/][#d88a1c on #843408]▀[/][#d08a28 on #90380a]▀[/]  [#a6601c on #682208]▀[/][#f09c20 on #bc681c]▀[/][#f8a220 on #e49020]▀[/][#ac7c30 on #f4b238]▀[/][#8c5820 on #d09a46]▀[/][#d28c24 on #863810]▀[/][#dc8c20 on #7c2c08]▀[/][#c48430 on #843208]▀[/] [#621c02]▀[/][#ce781e on #6e2404]▀[/][#824010]▀[/] [#94561e on #7a2e06]▀[/][#de9c34 on #7c2c04]▀[/][#cc7a16 on #783008]▀[/][#d68c1e on #782c04]▀[/][#a86c22 on #702804]▀[/][#7e3e14 on #7e3208]▀[/][#d4a044 on #9c4c10]▀[/][#d08624 on #8c4010]▀[/][#d08420 on #863c10]▀[/][#e09428 on #762606]▀[/][#e09428 on #84380c]▀[/][#e29628 on #84380c]▀[/][#dc8a20 on #782c08]▀[/][#c47818 on #601e04]▀[/][#581804 on #581604]▀[/][#b26c1c on #ac5a14]▀[/][#f89c1c on #b86c18]▀[/][#f8ac30 on #c87618]▀[/][#c4983c on #ec9c24]▀[/][#a47c36 on #fcb234]▀[/][#b48834 on #f8ac2c]▀[/][#f8b838 on #e08a18]▀[/][#ffae20 on #a45c14]▀[/][#aa681a on #481004]▀[/]         
+                                         [#e8d07e]▄[/][#d4ac5a]▄[/][#743810]▀[/][#904408]▀[/][#883c08]▀[/][#8e420c]▀[/][#984c0e]▀[/][#9e4810]▀[/]  [#78380c]▀[/][#8a3c06]▀[/][#8e440c]▀[/][#90440e]▀[/][#9c4c0e]▀[/][#8a4212]▀[/][#e6bc4e on #d09c38]▀[/][#d6a43c on #ffc648]▀[/][#bc802c on #d08c2e]▀[/][#d4942c on #da9026]▀[/][#d89c30 on #b06414]▀[/][#d6a430]▄[/]            [#8c3c0c]▀[/][#94400c]▀[/][#96420a]▀[/][#6c2604]▀[/]            [#d0a036]▄[/][#d89630 on #b66814]▀[/][#d89834 on #dc8c24]▀[/][#bc8638 on #c68424]▀[/][#ce9e38 on #feb432]▀[/][#e0b038 on #c48826]▀[/]    [#6c2004]▀[/][#661e04]▀[/][#883a0e]▀[/][#944410]▀[/][#96460c]▀[/][#90400c]▀[/][#742c08]▀[/]   [#deb45a]▄[/][#e0c06c]▄[/]      
+                                        [#cc9c48 on #be7e28]▀[/][#e2a43c on #cc7e22]▀[/][#b27028]▀[/] [#ae722c]▄[/][#d0a046]▄[/][#c2944c]▄[/][#d0a44c]▄[/][#eac050]▄[/][#cca45a on #f4c052]▀[/][#dab25a on #c08838]▀[/][#d4a654 on #c89648]▀[/][#dcb058 on #cc923c]▀[/][#e0b050 on #b46c1a]▀[/][#d8a64c]▀[/][#d6a04c on #c07c2c]▀[/][#c48034]▄[/][#ae743e]▄[/][#a47858]▄[/][#c0741a on #b68858]▀[/][#c0781e on #cc9e64]▀[/][#dcb474]▄[/][#cc942e on #e6c48e]▀[/][#b88438 on #f4d094]▀[/][#ac7c52 on #ffde96]▀[/][#c09462 on #ffeca4]▀[/][#cca472 on #fff0b0]▀[/][#d4b07c on #ffeeb4]▀[/][#d8b680 on #fce6ac]▀[/][#dcbc80 on #fff2b8]▀[/][#e4c890 on #f4dca0]▀[/][#ecd29c on #eed498]▀[/][#f0d49c on #fff8c4]▀[/][#f6dea4 on #ffffcc]▀[/][#fff0b0 on #e8d094]▀[/][#fff8b8 on #e0c488]▀[/][#fef0b2 on #fcf8cc]▀[/][#fff2b8 on #ffffd6]▀[/][#fff0b8 on #ffffce]▀[/][#ffecb4 on #f4e4ac]▀[/][#feeeb4 on #debe84]▀[/][#f4dca0 on #f6e8ac]▀[/][#ead096 on #f6e4a8]▀[/][#e4c48c on #fff2bc]▀[/][#e0c088 on #fff0ba]▀[/][#dcb888 on #fff0b6]▀[/][#d4ae7c on #fff6bc]▀[/][#c8a070 on #fff0b4]▀[/][#bc8e60 on #fff4b6]▀[/][#ae805a on #ffe4a0]▀[/][#c09044 on #f4d08e]▀[/][#d09c3c on #e4bc7c]▀[/][#d8ac6e]▄[/][#ac600c on #ca9c66]▀[/][#a65808 on #b68860]▀[/] [#ac6c30]▄[/][#c07c2c]▄[/][#c69244 on #ba7824]▀[/][#cc9c4c]▀[/][#e4b25c on #b46c1c]▀[/][#d4a85c on #ce9032]▀[/][#cea04e on #ba8438]▀[/][#d8ae4e on #c4862e]▀[/][#ffc850]▄[/][#e2bc58]▄[/][#cca45a]▄[/][#c8a05c]▄[/][#d2a04c]▄[/]  [#b47020]▀[/][#e8ac3c on #dc902a]▀[/][#c0903c on #b47628]▀[/]     
+                                         [#ce882c]▀[/][#cc882c on #bc7826]▀[/][#c8862a]▄[/][#c88c30]▄[/][#b47826 on #c6882c]▀[/][#ecac40 on #985818]▀[/][#f0b840 on #a86420]▀[/][#dc9830]▀[/] [#b87c30]▄[/][#daa850 on #b27028]▀[/]  [#d8a668]▄[/][#a6744c on #e0a868]▀[/][#c89054 on #d8a668]▀[/][#ecb874 on #eec88a]▀[/][#ffd48c on #e4c08c]▀[/][#ffde94 on #f8dcac]▀[/][#fcdc98 on #f8e0ae]▀[/][#fee4ac on #fff4c4]▀[/][#dcb880 on #bc9060]▀[/][#ecd49e on #c49864]▀[/][#e8cc96 on #d4b482]▀[/][#d0ac74 on #b6844c]▀[/][#d4b480 on #e0c28c]▀[/][#ba8854 on #aa703c]▀[/][#dcc298 on #dcc69e]▀[/][#e4cca6 on #f8ecbe]▀[/][#c28c4e on #b47e44]▀[/][#d4ac78 on #be8c58]▀[/][#cca264 on #e4ca94]▀[/][#d8b87e on #b27e48]▀[/][#cca466 on #e8d8a4]▀[/][#e4c892 on #fffff0]▀[/][#c48e50 on #aa6c30]▀[/][#fcfcd4 on #f2e6b0]▀[/][#f8f0ba on #ffffd2]▀[/][#b0742c on #d0ac7c]▀[/][#dabc84 on #b07842]▀[/][#ecdeb8 on #ece0c0]▀[/][#c8965a on #c69c64]▀[/][#dcbc8c on #9a5218]▀[/][#c69c6c on #e8d4a6]▀[/][#eee2be on #ffffe0]▀[/][#c2945c on #b47c40]▀[/][#e6cea0 on #eed69c]▀[/][#c69860 on #a06226]▀[/][#f6e0a4 on #be9058]▀[/][#e8ca8e on #daba88]▀[/][#eccc90 on #e0c090]▀[/][#ffecb0 on #fff2c0]▀[/][#fce0a4 on #fce8b4]▀[/][#ffe4a0 on #f0d4a0]▀[/][#fed48c on #e8c892]▀[/][#e8b470 on #eeca92]▀[/][#c48c58 on #dcac74]▀[/][#aa744c on #e8b06e]▀[/][#c4945c]▄[/]  [#dca84c on #b4742c]▀[/] [#a4520c]▀[/][#eeb03a on #a4641e]▀[/][#ecbc50 on #a6661c]▀[/][#ecb04a on #a2641c]▀[/][#ac7224 on #c6882a]▀[/][#c4862c]▄[/][#b07424 on #c88428]▀[/][#d08c2a on #b27024]▀[/][#c47e28]▀[/]      
+                                                      [#e8be80 on #caa06a]▀[/][#deb488 on #f0ca98]▀[/][#d8ac80 on #d8ac82]▀[/][#e4bc8c on #d4a870]▀[/][#e0c472 on #eeba3c]▀[/][#deba66 on #e0a82c]▀[/][#e8c892 on #ecc890]▀[/][#fff2bc on #ffecb0]▀[/][#d8b484 on #d8b488]▀[/][#a87040 on #a0744c]▀[/][#c6a27a on #fff4ce]▀[/][#aa7844 on #a4744e]▀[/][#e0c898 on #dcc6a0]▀[/][#a46c3c on #a47850]▀[/][#e8d8a8 on #b89870]▀[/][#e4d4a8 on #d4bc8e]▀[/][#a06c3c on #c6a474]▀[/][#b08050 on #f4e8b4]▀[/][#c0a078 on #caac7c]▀[/][#c8aa80 on #fcf4c4]▀[/][#b2885a on #d6c094]▀[/][#d8c49c on #ccb086]▀[/][#a87a4c on #f8f4c8]▀[/][#fcf8d8 on #ffffd2]▀[/][#f0e6c0 on #fcf8cc]▀[/][#d6c4a8 on #d0b488]▀[/][#b89068 on #c8b088]▀[/][#b89064 on #f6eebc]▀[/][#b48858 on #c8a878]▀[/][#b48858 on #f4e6ac]▀[/][#a87a4c on #b69062]▀[/][#f8f0bc on #d0b88c]▀[/][#a4703a on #b48c64]▀[/][#e4c894 on #d4be9c]▀[/][#ccaa80 on #c8ac88]▀[/][#b88858 on #ecd8b0]▀[/][#a87444 on #844618]▀[/][#f4dcaa on #fae4ae]▀[/][#ffecb8 on #ffeab6]▀[/][#e4c084 on #e8c286]▀[/][#e4c46c on #e8b028]▀[/][#e0be70 on #e4a838]▀[/][#e4bc88 on #d8ac76]▀[/][#d4a87c on #d8ac7c]▀[/][#eac490 on #f4d09c]▀[/][#dab076 on #b88454]▀[/]                   
+                                                 [#cc9a60]▄[/][#cc9e6c on #ffe8a0]▀[/][#e0c084 on #fff8b4]▀[/][#e8bc78 on #fae09e]▀[/][#dea466 on #e2bc86]▀[/][#c49460 on #c69668]▀[/][#eccc9c on #e4c894]▀[/][#d8ae80 on #dcb486]▀[/][#e2bc8c on #dcb07c]▀[/][#d49a50 on #f0ca90]▀[/][#e0b06e on #f2cc8a]▀[/][#f0d098 on #f4c47c]▀[/][#fce2a8 on #eec07c]▀[/][#f0d29c on #e4be82]▀[/][#dcbc88 on #dcba84]▀[/][#ffe8ac on #cea874]▀[/][#f8dea2 on #c29660]▀[/][#ffe8ac on #b88854]▀[/][#fcecb2 on #c49050]▀[/][#ffecb2 on #b8844c]▀[/][#fff0a8 on #b48250]▀[/][#fae4a0 on #d0903e]▀[/][#f8e09c on #b07636]▀[/][#fff2b2]▀[/][#fce4ac]▀[/][#ffeeb4]▀[/][#fff0b2]▀[/][#f8e4a4]▀[/][#f8e0a0]▀[/][#f8e4a4]▀[/][#fff0b2]▀[/][#fff4b8]▀[/][#ffeca8]▀[/][#ffeca4 on #a86c2e]▀[/][#f8e298 on #d08c38]▀[/][#fffcb4 on #b48050]▀[/][#fff4bc on #bc8850]▀[/][#fff6c0 on #c69456]▀[/][#fff0b6 on #c49460]▀[/][#fce4a6 on #ca9c64]▀[/][#ffecac on #d0a870]▀[/][#eacc94 on #e0b878]▀[/][#fcdea2 on #e8bc74]▀[/][#fce4ac on #f4c47a]▀[/][#ecca92 on #f4c884]▀[/][#dca660 on #f0cc8c]▀[/][#d6a05e on #e8c08c]▀[/][#e4be92 on #d8aa7a]▀[/][#e0b88a on #e8c498]▀[/][#e4c492 on #d8b482]▀[/][#c28854 on #c89868]▀[/][#e2aa68 on #e8c48c]▀[/][#eac278 on #ffe49e]▀[/][#dcbc7c on #fff2a8]▀[/][#c49466 on #ffdc94]▀[/][#b88454]▄[/]              
+                                                  [#b48058]▀[/][#e8cc9e]▀[/][#fcecb4 on #f8e8b0]▀[/][#ecc892 on #f6dca0]▀[/][#c89868 on #d4a676]▀[/][#dcb47a on #c4945c]▀[/][#e4ba80 on #ae7c4e]▀[/][#cc9a60 on #985a34]▀[/][#c4965e on #a0643c]▀[/][#c08c58 on #be8250]▀[/][#a87444 on #9c5c2c]▀[/]   [#a86018]▀[/][#c2781e on #c4822a]▀[/][#bc7018 on #c8842a]▀[/][#c47216 on #ae6820]▀[/][#b06410]▀[/][#9c5206 on #a8641a]▀[/][#b86e18 on #b46c18]▀[/][#c4781c on #c87c1e]▀[/][#b26e1e]▄[/]   [#e4c266]▄[/][#deaa3c]▄[/]   [#b46e20]▄[/][#c07618 on #ca7e20]▀[/][#b06814 on #b06c1a]▀[/][#924a04 on #a66218]▀[/][#a85c0a]▀[/][#bc6a10 on #a05c18]▀[/][#bc6e14 on #c27a20]▀[/][#ca801e on #c68226]▀[/][#ac6618]▀[/]   [#ac7444 on #a26636]▀[/][#c08c56 on #bc8050]▀[/][#c29058 on #9e643c]▀[/][#c89460 on #985c34]▀[/][#eac082 on #b88450]▀[/][#cca06a on #c4905c]▀[/][#cc9c6e on #d8ac7c]▀[/][#f0d098 on #fce4aa]▀[/][#fcecb4 on #e6c898]▀[/][#dcb88c]▀[/][#a26c44]▀[/]               
+                                                   [#c09a70 on #ecc48c]▀[/][#fff0ba on #ffe29a]▀[/][#f8e0a4 on #ffe692]▀[/][#e4be88 on #e4b46e]▀[/][#bc8858 on #cc945c]▀[/][#9c5c2a on #ba8450]▀[/][#a26430 on #ac7846]▀[/][#a66c3c on #a87044]▀[/][#c0844e on #a06840]▀[/][#9c6232]▀[/]       [#d89428 on #c07c20]▀[/][#da9024 on #b6701c]▀[/][#ce801c]▀[/][#a45c10]▀[/][#ac681c]▀[/][#b06c1c]▀[/][#bc7a22 on #c07c26]▀[/][#e4bc64 on #d89a3a]▀[/][#faeca4 on #f4bc3c]▀[/][#f4d25c on #e8a022]▀[/][#dcac46 on #ce8c28]▀[/][#b8741c on #b8701c]▀[/][#b06c18]▀[/][#ac6a1c]▀[/][#a86214]▀[/][#cc7e1c]▀[/][#d88e22 on #bc7a20]▀[/][#d49024 on #c07c22]▀[/]       [#a46838]▀[/][#b87c48 on #a86e44]▀[/][#a46634 on #aa7044]▀[/][#a46430 on #b07444]▀[/][#a06030 on #bc8450]▀[/][#c69464 on #d0985c]▀[/][#e8c48c on #f0c478]▀[/][#fce4ac on #ffec94]▀[/][#fce8b4 on #ffe89c]▀[/][#b08054 on #d4ac78]▀[/]                
+                                                  [#b4804a on #9c6840]▀[/][#eec07c]▀[/][#c89c68]▀[/][#b08254]▀[/]                  [#945014]▀[/][#b8701e]▀[/]  [#dca020]▀[/][#d68c14]▀[/]  [#b66a18]▀[/][#985214]▀[/]                  [#bc8c56]▀[/][#d0a46a]▀[/][#f0bc74 on #a87048]▀[/][#a86c34 on #9a6032]▀[/]               
+
+banner_logo_image: ~/.hermes/skins/assets/hermes-olympus-logo.png
+banner_logo_cols: 36
+banner_logo_rows: 0
+
+banner_hero: |2-
+                    [#e8d8cc]▄[/][#d0beb8 on #dcccc0]▀[/]                          
+             [#c49466]▄[/][#bc7848 on #f09066]▀[/][#945028 on #b8683a]▀[/][#ac744a]▄[/]  [#f4e4d0]▄[/][#fff8ec on #ead8ce]▀[/][#c8b2a8 on #d4c0b8]▀[/]         [#c68e54]▄[/][#d68850]▄[/][#b26e40]▄[/]    [#dcc8ba]▄[/][#e8d8cc]▄[/]        
+             [#dc9e6c on #f8b484]▀[/][#ffa080 on #ffac8a]▀[/][#c8684a on #e06e56]▀[/][#dc9254 on #d2884e]▀[/][#c0804a on #f8b468]▀[/][#d8c0ac on #c88450]▀[/][#ead4c4 on #caa896]▀[/][#e8d0c4 on #ead4d0]▀[/][#ceb4a8 on #c8aea4]▀[/]      [#e8cc84]▄[/][#cca46c on #f4c47a]▀[/][#e0ac6a on #c65e40]▀[/][#dc7852 on #f07c64]▀[/][#f08466 on #ffa884]▀[/][#bc7048 on #dc8c60]▀[/]  [#d6bcaa]▄[/][#f8f4ec]▄[/][#fffffc on #f8f0e0]▀[/][#e4d0c0 on #a28070]▀[/]        
+            [#c48858]▄[/][#ffc494 on #ffc094]▀[/][#fca884 on #f4a07e]▀[/][#e88c70 on #f4c89e]▀[/][#d88a5c on #dca87a]▀[/][#f8c476 on #f4b872]▀[/][#d88c54 on #ecaa68]▀[/][#c48050 on #e49858]▀[/][#cca484 on #f4b86a]▀[/][#d8b282 on #ec9c54]▀[/][#e6c084 on #f8aa60]▀[/][#e8c484 on #fcb86a]▀[/][#d0a668 on #fcb66c]▀[/][#f0b86e]▄[/][#c09258 on #fcca7c]▀[/][#fce494 on #ffca78]▀[/][#fcd07e on #c8784e]▀[/][#c05e3e on #d87662]▀[/][#e26854 on #e4886c]▀[/][#f8946c on #f88c6a]▀[/][#ffb890 on #f8a47a]▀[/][#f09c6c on #dca080]▀[/][#945028 on #eadcc8]▀[/][#e4d8cc on #f8ecda]▀[/][#fff4dc on #ead0bc]▀[/][#fffae8 on #ece0d4]▀[/][#dccabe on #fffcf0]▀[/][#d0bcb0 on #d8c0b4]▀[/]        
+            [#c88c5e on #ca8e60]▀[/][#ffac84 on #ffac80]▀[/][#f2b492 on #d8a070]▀[/][#f8d2a8 on #d4ac70]▀[/][#d0a25c on #d49c44]▀[/][#e0bc7c on #e8c056]▀[/][#fac07a on #d8aa62]▀[/][#f2b870 on #d6b07c]▀[/][#eeb470 on #d0903c]▀[/][#f4ae60 on #e0be7c]▀[/][#f4bc70 on #e0b874]▀[/][#e09c5c on #e0b458]▀[/][#d89c5a on #c48840]▀[/][#fcc478 on #ecc080]▀[/][#ffca7c on #fcca84]▀[/][#e8a868 on #fac480]▀[/][#d08c6c on #f4c692]▀[/][#eec098 on #f2d4a8]▀[/][#e89470 on #e08260]▀[/][#e87c5c on #d8a290]▀[/][#dcb4a2 on #f4f8e8]▀[/][#f2f0e4 on #deb498]▀[/][#f4e6d2 on #ecd4bc]▀[/][#dcc4b4 on #e0ccc2]▀[/][#e4d0c8 on #d6beb8]▀[/][#f0e4d4 on #e0d2cc]▀[/][#d6bcaa on #dcc6ba]▀[/]         
+            [#bc8442 on #c88c44]▀[/][#c88046 on #ae601e]▀[/][#c48228 on #c88032]▀[/][#deb848 on #c8904e]▀[/][#cc9838 on #c08044]▀[/][#d89c2a on #bc7034]▀[/][#d6a240 on #cc8a34]▀[/][#e6b054 on #e0a234]▀[/][#d69432 on #c87e2c]▀[/][#d49c40 on #c87c28]▀[/][#f0bc3e on #ae6620]▀[/][#d29434 on #b86c24]▀[/][#d08624 on #dcae4c]▀[/][#d8b45c on #e4c462]▀[/][#d0ac64 on #e4a838]▀[/][#e0ba78 on #c88424]▀[/][#f8cc8c on #b87838]▀[/][#f4c48c on #e0a86e]▀[/][#d08868 on #d49e74]▀[/][#e8dcd0 on #dcc8bc]▀[/][#dcbaa4 on #d0a894]▀[/][#dcb49a on #dcc0b0]▀[/][#e4cebc on #d6c0b4]▀[/][#c8aca6 on #bca4a8]▀[/][#ccb8ba on #d8c4c4]▀[/][#e8d6cc on #be9c90]▀[/][#caaea0]▀[/]         
+            [#bc763e on #d8a46c]▀[/][#d4945e on #ffdc94]▀[/][#ecbc84 on #ffe8a4]▀[/][#f4cc94 on #ffe8a8]▀[/][#f0b676 on #f8d094]▀[/][#f4b474 on #fcd698]▀[/][#daa466 on #fcdca8]▀[/][#b87a36 on #eed4ae]▀[/][#cc8c5c on #ffe4b0]▀[/][#d89860 on #facc8c]▀[/][#dca06c on #ffe4aa]▀[/][#d89458 on #e8a868]▀[/][#d69a66 on #f4bc7e]▀[/][#cc905c on #f8c888]▀[/][#bc7e36 on #ecb87c]▀[/][#c67a20 on #d49660]▀[/][#ce7818 on #b6682c]▀[/][#aa5410 on #a45410]▀[/][#c8a472 on #d4b478]▀[/][#c8aca6 on #bc8e54]▀[/][#ba8c8a on #ae7656]▀[/][#cca8a0 on #b6969c]▀[/][#c0a4a4 on #b498a0]▀[/][#c0acb4 on #caaeac]▀[/][#d4b8b0 on #a0786c]▀[/][#b49488]▀[/]          
+           [#d8ae76]▄[/][#ffe498 on #f0da98]▀[/][#f8d494 on #603c24]▀[/][#9e805a on #664838]▀[/][#b89c72 on #201420]▀[/][#ffe4a8 on #a88a64]▀[/][#feecbc on #fffed6]▀[/][#fff8d4 on #fcf8d6]▀[/][#ffffdc on #fefcd6]▀[/][#fef2c8 on #fffcd8]▀[/][#ffe8b4 on #feecc0]▀[/][#fcdca0 on #ffe4aa]▀[/][#ffe4a4 on #b69a74]▀[/][#ffe8a8 on #806c52]▀[/][#ffe29c on #b0926a]▀[/][#ffd894 on #ffdc98]▀[/][#ffd890 on #fed892]▀[/][#f4c07e on #ffd892]▀[/][#be7a48 on #ecb678]▀[/][#c4802c on #a85c24]▀[/][#d48c2c on #b06020]▀[/][#b06628 on #984c20]▀[/][#9c787e on #a65822]▀[/][#b68880 on #a4602c]▀[/]             
+          [#c8905c]▄[/][#f4cc88 on #ffd084]▀[/][#c28c54 on #eaba7c]▀[/][#68340e on #9a7e3e]▀[/][#6c6068 on #301000]▀[/][#584840 on #200400]▀[/][#705640 on #543c30]▀[/][#fef8d4 on #fff8d0]▀[/][#fef8d4 on #feecc8]▀[/][#fff8d4 on #feecc8]▀[/][#fcf4d0 on #fff6d0]▀[/][#ffface on #f4e8be]▀[/][#a08466 on #442014]▀[/][#4e4044 on #686474]▀[/][#281e2c on #54443c]▀[/][#180000 on #6c4c34]▀[/][#785438 on #441000]▀[/][#f8d89c on #946c48]▀[/][#fcd894 on #fed890]▀[/][#fcca82 on #fcd28c]▀[/][#dc9c64 on #fec880]▀[/][#b8724c on #f0b06c]▀[/][#b06444 on #cc8458]▀[/][#b26030 on #c87852]▀[/][#b07644 on #a45c34]▀[/]             
+          [#ecc890 on #f8d298]▀[/][#fcd69a on #ffc296]▀[/][#fcd4a8 on #feb090]▀[/][#ccb07e on #ffb896]▀[/][#986228 on #e8bc98]▀[/][#84481a on #ecd8b2]▀[/][#aa9074 on #ffffe4]▀[/][#fef6cc on #e0aa90]▀[/][#feecc2 on #d87c64]▀[/][#fee0b4 on #ecd0ac]▀[/][#fff8d0 on #fefcd8]▀[/][#dabe94 on #f2e4c0]▀[/][#784c16 on #d0b070]▀[/][#240a04 on #88501a]▀[/][#280800 on #8c4c14]▀[/][#402418 on #8c6428]▀[/][#805824 on #c0a260]▀[/][#b48454 on #ffdca4]▀[/][#f8bc76 on #fcd490]▀[/][#e8a664 on #e8a464]▀[/][#f4be78 on #dc9052]▀[/][#f2ba78 on #f0b474]▀[/][#d48e5e on #d89660]▀[/][#dc9464 on #d69868]▀[/][#ce8c54 on #e4ac6a]▀[/]             
+          [#d8a074 on #cc9670]▀[/][#ffd4aa on #facea4]▀[/][#fcb89a on #ffe0b8]▀[/][#feba98 on #ffe6c0]▀[/][#ffe0be on #fcf4d0]▀[/][#fcf2cc on #f6eecc]▀[/][#fcf4d8 on #d4b494]▀[/][#eed4b4 on #a66454]▀[/][#dca88c on #a26654]▀[/][#ffffec on #e0d4b4]▀[/][#ffffe6 on #dcbca0]▀[/][#fffedc on #ecd8b8]▀[/][#fff8d4 on #fefcd8]▀[/][#e4c89a on #ffeec8]▀[/][#d8a476 on #ffc8a8]▀[/][#dca478 on #ffb090]▀[/][#fec09c on #ffaa8c]▀[/][#fec096 on #feb698]▀[/][#fccc9a on #fecaa4]▀[/][#ffe4b2 on #fedeac]▀[/][#e8b078 on #fad498]▀[/][#d28448 on #dc9e66]▀[/][#cc8452 on #c67e52]▀[/][#d49064 on #c68864]▀[/][#e4ac70 on #e4a27a]▀[/][#b8784e]▄[/]    [#e8cca8]▄[/][#f0deb8]▄[/][#ffffd8]▄[/][#deb68c on #ffffd6]▀[/][#d0a072 on #ffeeb8]▀[/][#debc90]▄[/]  
+           [#d89c6e on #b87448]▀[/][#fce4b8 on #f8c898]▀[/][#fff2c8 on #fce0b8]▀[/][#fef4d0 on #ffecc4]▀[/][#fffad8 on #fff0ca]▀[/][#f8f4d0 on #fffcd8]▀[/][#983834 on #e4c0a6]▀[/][#b42824 on #ea7c6c]▀[/][#98382c on #e4b098]▀[/][#d4bc9e on #ffffe0]▀[/][#fcf8d6 on #fff8d4]▀[/][#fef8d6 on #fff8d6]▀[/][#fef0ce on #fff8d6]▀[/][#fcdcb8 on #fff8d4]▀[/][#fcc8a4 on #fff0cc]▀[/][#ffc0a0 on #ffe8c2]▀[/][#ffcaa8 on #ffe4ba]▀[/][#fcd0a0 on #fcdeb0]▀[/][#f8cc94 on #ecbe8a]▀[/][#f2cc9c on #d4905c]▀[/][#deac80 on #c07c54]▀[/][#c07850 on #d69c7c]▀[/][#ce8864 on #d4946e]▀[/][#b87456]▀[/]  [#d4a46c]▄[/][#fceebc]▄[/][#f8f0c8 on #ffffd8]▀[/][#ffffe4 on #fcfcd8]▀[/][#ffffe4 on #fefcdc]▀[/][#fffcdc on #fffcda]▀[/][#fff8d8 on #fff8d4]▀[/][#fffcd8 on #fef4cc]▀[/][#ffffd6 on #fce8c2]▀[/][#f6d4a4 on #fce0bc]▀[/][#d8a884]▄[/]
+            [#c88850]▀[/][#f8c494 on #bc7848]▀[/][#f4d4b0 on #d8a078]▀[/][#f8e0b8 on #e4ba98]▀[/][#ffeac2 on #eccca8]▀[/][#fff4ce on #f4d4ae]▀[/][#f4e6c4 on #fae0b8]▀[/][#fff8d4 on #fce0b8]▀[/][#fff0cc on #fce4bc]▀[/][#fff0cc on #fce6be]▀▀[/][#fff0cc on #fce4bc]▀[/][#fff0cc on #f8e0b6]▀[/][#ffecc4 on #f4d4aa]▀[/][#fce4bc on #eac69c]▀[/][#f4d4a8 on #e0b28c]▀[/][#e4ba92 on #d49e7c]▀[/][#d8a684 on #cc8e74]▀[/][#c89274 on #d29884]▀[/][#d6987c on #d09880]▀[/][#c2886c]▀[/]   [#d8ac74]▄[/][#f2d494 on #ffda90]▀[/][#fff8c8 on #fcd294]▀[/][#fcf0c8 on #fedea4]▀[/][#fffcd6 on #feeec0]▀[/][#fffad6 on #feeabc]▀[/][#fffcd6 on #fef0c8]▀[/][#fff8d0 on #f2d2ac]▀[/][#fff2c8 on #e8c4a2]▀[/][#f8dcb8 on #e0b69c]▀[/][#e8c0a8 on #e0b0a2]▀[/][#d8a88e on #c4907a]▀[/]
+              [#c8b4a0]▄[/][#aa725a on #804c3c]▀[/][#c69072 on #ac7054]▀[/][#d8aa8c on #c28c70]▀[/][#e0b494 on #c48e74]▀[/][#e4bc9c on #c89478]▀[/][#e8c4a0 on #d0a48a]▀[/][#e8c4a0 on #d4a892]▀[/][#e6c2a0 on #d4a894]▀[/][#e4c09c on #d0a48c]▀[/][#e0b898 on #c89074]▀[/][#dcb090 on #b07058]▀[/][#d49c80 on #986258]▀[/][#c2886c on #947078]▀[/][#b2786c on #906c54]▀[/][#ac7870 on #a2888a]▀[/][#9a6c5a on #ccb8ae]▀[/]     [#dcaa68 on #e09e54]▀[/][#ffc474 on #f4b468]▀[/][#fcc87c on #fccc84]▀[/][#fcd08e on #fcc882]▀[/][#fcd496 on #facc88]▀[/][#fad496 on #f0bc80]▀[/][#f6d8b0 on #daa880]▀[/][#daac8a on #d8a492]▀[/][#d8a492 on #c89284]▀[/][#e8b8ac on #b8806c]▀[/][#c89480]▀[/] 
+             [#d2b89a]▄[/][#d8c0ac on #e0cab8]▀[/][#78402c on #c8b0a2]▀[/][#b88868 on #8a401c]▀[/][#eccca8 on #c8a078]▀[/][#ce9c80 on #fce6bc]▀[/][#d0a086 on #f8e0b8]▀[/][#d8ac94 on #f8deb8]▀[/][#e0b8a0 on #eed0aa]▀[/][#e4c0a4 on #dcbc98]▀[/][#dcac8c on #c09c84]▀[/][#c48c64 on #d8b062]▀[/][#b27630 on #ecc460]▀[/][#b0845c on #e8b440]▀[/][#d0b46e on #e4a626]▀[/][#cc9a3a on #ac7c48]▀[/][#94788c on #beb0b8]▀[/][#b49aac on #d2c4c4]▀[/][#d0b49c on #e0c2b0]▀[/][#b68c60]▄[/]   [#f4ac60 on #f0a258]▀[/][#eca058 on #eaa460]▀[/][#f6ba70 on #f4ba72]▀[/][#f8c074 on #f4b86c]▀[/][#f8c480 on #f0b064]▀[/][#e4a266 on #dc9054]▀[/][#d0865c on #d4865e]▀[/][#c08064 on #a25e40]▀[/]    
+            [#cab49a]▄[/][#e0c8ac on #c0a490]▀[/][#c4aca2 on #d4c0b4]▀[/][#f4eee4 on #d4bca8]▀[/][#d4c4b8 on #f8f2e4]▀[/][#946450 on #fefefc]▀[/][#d6bca0 on #f2eee4]▀[/][#e2d4ba on #f0e8d8]▀[/][#dcccb8 on #e8e0d2]▀[/][#d4c4b0 on #dcccc4]▀[/][#c8b8b4 on #c0a49a]▀[/][#a08688 on #807864]▀[/][#b87c24 on #74502c]▀[/][#dca030 on #a45e14]▀[/][#c88022 on #a86018]▀[/][#b67026 on #9a502c]▀[/][#9a7876 on #a85c3c]▀[/][#d4cecc on #985438]▀[/][#eceede on #965c48]▀[/][#e6ded2 on #9c7c6c]▀[/][#e8ccb8 on #c2aaa4]▀[/][#ccae96]▄[/]  [#e09656 on #cc8048]▀[/][#f2b674 on #f6b26c]▀[/][#face8a on #fcd490]▀[/][#fac87e on #feda98]▀[/][#f2b66e on #fcd490]▀[/][#d88c4e on #e6aa6c]▀[/][#ce845c on #d48e68]▀[/][#a46444 on #b47860]▀[/]    
+         [#d8bca4]▄[/][#f4e4c4]▄[/][#e4c8a0 on #c8bab0]▀[/][#b4a09e on #785c6a]▀[/][#907274 on #b8a0a0]▀[/][#e6d6c8 on #d0bab2]▀[/][#deccbc on #f4f0e0]▀[/][#ecdccc on #ece4d8]▀[/][#f8f0e0 on #eee2d4]▀[/][#fffff0 on #e8d4c8]▀[/][#f4f0e4 on #e4d0bc]▀[/][#e0ccc0 on #ccc894]▀[/][#c8b092 on #a8c48e]▀[/][#92946c on #94aa80]▀[/][#788a6a on #9cac80]▀[/][#848268 on #aa8064]▀[/][#965a3c on #e8b27c]▀[/][#bc7648 on #ffd088]▀[/][#de9c60 on #fcc880]▀[/][#dc8a48 on #eca45c]▀[/][#cc7c48 on #eca864]▀[/][#c47044 on #da9458]▀[/][#964422 on #c0845a]▀[/][#4c0c00 on #b48a6a]▀[/][#9a7672 on #b0886a]▀[/][#a08478 on #b2947a]▀[/]  [#e69456 on #c67444]▀[/][#f2b874 on #e89854]▀[/][#f8c07c on #eeac68]▀[/][#facc88 on #f8c07a]▀[/][#f4c88e on #f8c684]▀[/][#daa078 on #e4b27c]▀[/][#c08874 on #dca68c]▀[/][#b47c68]▄[/]   
+      [#c6cc8c]▄[/][#dcca82 on #f0f4b8]▀[/][#f8f0d4 on #f4f2e4]▀[/][#fffffc on #9e8c88]▀[/][#c2b8b0 on #847082]▀[/][#867080 on #a08c98]▀[/][#887080 on #94808e]▀[/][#aa928e on #786c5e]▀[/][#d8c4bc on #988e76]▀[/][#ecdcd0 on #b4a482]▀[/][#fef6e8 on #bab078]▀[/][#f0e4cc on #acc490]▀[/][#e0e0ae on #a0b482]▀[/][#bcd49c on #84986c]▀[/][#a8c694 on #a2c496]▀[/][#a4d0a0 on #b4b08c]▀[/][#b6c89e on #7e4432]▀[/][#b88c72 on #c09068]▀[/][#e0b07c on #fffabc]▀[/][#ffeea8 on #fff0b0]▀[/][#fcda98 on #fcdc9c]▀[/][#face8c on #f8c886]▀[/][#f2bc78 on #eeb06a]▀[/][#e0a666 on #ccaa80]▀[/][#cea674 on #e4be9c]▀[/][#ceb490 on #d0a684]▀[/][#f4e4ba on #f8dcb0]▀[/][#ffecb6 on #aa4c40]▀[/][#fee2ac on #b07856]▀[/][#b0622c]▄[/][#a8602c]▄[/][#bc6c3c]▀[/][#e89458 on #c67848]▀[/][#e8a868 on #e8985c]▀[/][#f6bc74 on #e49c54]▀[/][#f8c278 on #eeac64]▀[/][#eec080 on #f2bc74]▀[/][#e0ac80 on #e0a86c]▀[/][#c4907e on #d49c80]▀[/][#b27456]▄[/]  
+     [#c4b490 on #ccc4a4]▀[/][#b0c086 on #86967c]▀[/][#b0ac90 on #786870]▀[/][#a07c72 on #987a76]▀[/][#90685c on #c4a288]▀[/][#ac908c on #b09078]▀[/][#a0929c on #b09ca0]▀[/][#a08c96 on #b0a0a8]▀[/][#7c7a66 on #8a7072]▀[/][#6c7058 on #92806c]▀[/][#747c5c on #948870]▀[/][#808864 on #988e74]▀[/][#7e8460 on #a48c70]▀[/][#909874 on #a88870]▀[/][#b0b48c on #b88c78]▀[/][#b09478 on #e0bca0]▀[/][#946050 on #fce6c0]▀[/][#70280e on #cea888]▀[/][#9a4a20 on #985c34]▀[/][#b69468 on #804014]▀[/][#d2b480 on #7e3410]▀[/][#ffd28a on #b68054]▀[/][#ffc67c on #e8ba78]▀[/][#da9e60 on #d8945c]▀[/][#cca87c on #ac7854]▀[/][#daa688 on #b47a4e]▀[/][#b68068 on #b46e3c]▀[/][#c8a07c on #bc6c32]▀[/][#842210 on #ca7838]▀[/][#b05824 on #c06830]▀[/][#be642a on #ac5424]▀[/][#bc6028 on #aa5422]▀[/][#964a22]▄[/] [#c87644 on #b46840]▀[/][#dc8448 on #e08c52]▀[/][#e08e48 on #e29050]▀[/][#f0b064 on #f2b670]▀[/][#e8a866 on #ecb06c]▀[/][#d0906c on #cc8a62]▀[/][#c88c74 on #d49680]▀[/]  
+     [#cec4ae on #908886]▀[/]   [#b09688 on #967668]▀[/][#b89478 on #d2a476]▀[/][#ccbebc on #d4b89a]▀[/][#a89ca6 on #9e8c8a]▀[/][#8c8098 on #888488]▀[/][#946a64 on #947060]▀[/][#ac684c on #c47844]▀[/][#b07a64 on #c08662]▀[/][#c89c84 on #f0d6ac]▀[/][#dcb89c on #feecc4]▀[/][#fce6c0 on #fff8d4]▀[/][#fffcd8 on #f6e0bc]▀[/][#f8e8c0 on #e8c89c]▀[/][#fff0be on #fce0a4]▀[/][#f0d29c on #ffe4a4]▀[/][#9c6840 on #ffdc9c]▀[/][#883c1e on #dca670]▀[/][#843814 on #a06644]▀[/][#7c3e1e on #88482c]▀[/][#94502c on #70280e]▀[/][#5a2610 on #643012]▀[/][#743010 on #683012]▀[/][#d07434 on #88401c]▀[/][#c26a30 on #bc6228]▀[/][#bc6028 on #b0682c]▀[/][#a04c22 on #a06834]▀[/][#8c4422 on #c8984a]▀[/][#b47e38 on #c0842a]▀[/][#965424 on #8a401c]▀[/][#7c3822]▄[/] [#c8804e on #bc7042]▀[/][#e8a05c on #f0ac68]▀[/][#f0b670 on #f0b874]▀[/][#f0bc7c on #ecb478]▀[/][#d89870 on #d08e68]▀[/][#d89882 on #d49884]▀[/]  
+    [#d8c6b8]▄[/][#ba9c8c]▄[/]   [#ac9488]▀[/][#eec898 on #d0bcac]▀[/][#d0a87c on #caae98]▀[/][#a08470 on #8e8888]▀[/][#908a80 on #908480]▀[/][#986a50 on #bc784a]▀[/][#d08c58 on #cc8e58]▀[/][#d0905c on #f8c482]▀[/][#c4906a on #cc9060]▀[/][#eccca8 on #b88064]▀[/][#f0d8b6 on #cea082]▀[/][#e8c8a2 on #d8b098]▀[/][#e2b890 on #daac80]▀[/][#ffe09e on #ffe09c]▀[/][#fede9c on #fee09c]▀[/][#fed894 on #fed694]▀[/][#ffd48c on #f8c884]▀[/][#ecb87e on #e8ac70]▀[/][#c48460 on #c08054]▀[/][#8c5438 on #a86848]▀[/][#6c2a10 on #642c1c]▀[/][#702a10 on #5c1e0c]▀[/][#5c200e on #6c2a10]▀[/][#a05024 on #743418]▀[/][#a45e28 on #843818]▀[/][#ba8834 on #8c3816]▀[/][#ae6c20 on #783416]▀[/][#8a4c1c on #884e24]▀[/][#90401c on #94441c]▀[/][#8e4422 on #843c22]▀[/] [#b8663c on #b86840]▀[/][#eea666 on #e29658]▀[/][#f0bc7c on #ecac6c]▀[/][#e09e64 on #da9a64]▀[/][#c88460 on #cc8668]▀[/][#ca907e on #be8472]▀[/]  
+    [#e4ccac on #ca9c54]▀[/][#ffecca on #f2e0c4]▀[/][#b89880 on #dec8b4]▀[/]      [#a67452 on #b07446]▀[/][#e4a068 on #daa474]▀[/][#c08658 on #aa7854]▀[/][#f8ca88 on #f4d09c]▀[/][#f0c48c on #ffeec4]▀[/][#c0805c on #e6c098]▀[/][#ac7058 on #bc8c7c]▀[/][#b07e6a on #884c38]▀[/][#daac7e on #e0c098]▀[/][#ffe6a6 on #fef8d0]▀[/][#fee0a4 on #fce4b2]▀[/][#f8c67e on #fcdca0]▀[/][#f0b46c on #eabc84]▀[/][#d4905c on #c08c76]▀[/][#a06042 on #945844]▀[/][#aa6844 on #deac7a]▀[/][#8c543c on #d09c70]▀[/][#64240e on #602416]▀[/][#7c3414 on #7c3214]▀[/][#964a24 on #843a18]▀[/][#bc6630 on #ac5c2c]▀[/][#b8602c on #ac5424]▀[/][#ac5422 on #883818]▀[/][#803012 on #783624]▀[/][#7e3822 on #68362c]▀[/][#5c302e]▀[/][#b25c38]▄[/][#c87044 on #c06c3e]▀[/][#d4884c on #d48c54]▀[/][#e2a060 on #d49058]▀[/][#c88254 on #bc7858]▀[/][#cc8c76 on #dc9e8c]▀[/][#c08676 on #b67c6a]▀[/]  
+   [#f6e890]▄[/][#ca9e48 on #d8be68]▀[/][#e0bc90 on #b87422]▀[/][#e0c4b0 on #c09080]▀[/][#ac825c]▄[/][#be862e]▄[/][#b8843a]▄[/]    [#d09068 on #b46e48]▀[/][#ae8e78 on #b48870]▀[/][#e0c49e on #b07838]▀[/][#f8eccc on #c8ac70]▀[/][#f0d8b8 on #b47a3e]▀[/][#bc907c on #9c582c]▀[/][#905846 on #905430]▀[/][#f4e0c2 on #d0a874]▀[/][#ffffe0 on #e6d8b4]▀[/][#fff4cc on #ecdab2]▀[/][#fce0b4 on #d8b494]▀[/][#d2a082 on #c09e92]▀[/][#945e50 on #c8b4a2]▀[/][#ac826e on #b89886]▀[/][#ecc896 on #d8a87e]▀[/][#fcd494 on #ffe0a0]▀[/][#864c38 on #dcac7a]▀[/][#662210 on #743c28]▀[/][#702c10 on #6c3222]▀[/][#6c2812 on #743828]▀[/][#702c18 on #945840]▀[/][#703628 on #b26e4c]▀[/][#9e644e on #c07858]▀[/][#ac6c54 on #a6685a]▀[/][#b05c34 on #ac5c38]▀[/][#b6603a on #b06440]▀[/][#bc6c40 on #b46844]▀[/][#c47c4c on #b2684c]▀[/][#b8704c on #c0806a]▀[/][#cc8c78 on #b87868]▀[/][#bc8070]▀[/]   
+   [#ffd45c on #d8ac54]▀[/][#d08c2c on #b8802c]▀[/][#b07428 on #b2702a]▀[/][#b88440 on #b47e58]▀[/][#b27c36 on #9e6624]▀[/][#ac6e24 on #b07028]▀[/][#a86820 on #9c5418]▀[/][#ac6c24 on #a4641e]▀[/][#b08238 on #a86020]▀[/][#b06824]▄[/][#9c6024]▄[/][#a05e30]▄[/][#b07860 on #986248]▀[/][#be7c2a on #b07638]▀[/][#e2b848 on #c69c40]▀[/][#b26210 on #b06a22]▀[/][#a86230 on #905030]▀[/][#9c582c on #9c581a]▀[/][#d4a848 on #e0bc60]▀[/][#c89c44 on #d08c2c]▀[/][#a05c20 on #b06c3c]▀[/][#c4a890 on #d8c6b8]▀[/][#e0d0bc on #c4a490]▀[/][#dcccbe on #a2786c]▀[/][#a47868 on #985c4e]▀[/][#c89478 on #a46c58]▀[/][#e6b88a on #ba8264]▀[/][#f8cc8e on #c08660]▀[/][#dea874 on #d69c6e]▀[/][#cc8c64 on #d69c6c]▀[/][#cc8c60 on #d89e68]▀[/][#c4845e on #c88858]▀[/][#b87450 on #b87456]▀[/][#b6745e on #b27c70]▀[/][#985844 on #aa6e5c]▀[/][#b06442 on #c0806a]▀[/][#b2684a on #c48874]▀[/][#b87458 on #b47a68]▀[/][#cc9484 on #aa7466]▀[/][#c48c84]▀[/][#844434]▀[/]    
+   [#c08a34]▄[/][#d8a658 on #e6c09c]▀[/][#cca07c on #e4c8c0]▀[/][#b89ca0 on #b49080]▀[/][#aa6c1c]▀[/][#b87824 on #b07028]▀[/][#8c4412]▀[/][#a05c1e]▀[/][#964e18]▀[/][#98501c]▀[/][#904620]▀[/][#a05c38 on #986250]▀[/][#d6c2a0 on #ffe6c2]▀[/][#f4eccc on #fae4c4]▀[/][#e8d4b6 on #fff8d4]▀[/][#dcbca0 on #dcb898]▀[/][#b08670 on #e0caa8]▀[/][#c4a078 on #ffffe8]▀[/][#c49e68 on #f8f0d4]▀[/][#b4742c on #f0e0c6]▀[/][#a06034 on #e0bc9e]▀[/][#a07060 on #986454]▀[/][#9e6a5c on #84483c]▀[/][#9a6458 on #9c6450]▀[/][#b89078 on #eccca8]▀[/][#e4c4a2 on #ffeac8]▀[/][#e0c0a0 on #fcecd0]▀[/][#d2a888 on #fff8d8]▀[/][#c08866 on #f0ccac]▀[/][#bc8264 on #d49c80]▀[/][#c48860 on #c6846a]▀[/][#c0805c on #bc7a62]▀[/][#ecb480 on #b47a58]▀[/][#a46c48]▀[/] [#9c5e4a]▀[/][#965644]▀[/]        
+  [#c0a896]▄[/][#e0c4a8 on #ccb2a2]▀[/][#e8ccb0 on #bc9c88]▀[/][#c8ac94]▀[/]         [#a46c54]▀[/][#ac745c]▀[/][#ac7c64]▀[/][#946450]▀[/][#c49a80]▀[/][#fce4c4 on #a67058]▀[/][#e8caa8 on #986048]▀[/][#fff0cc on #a4705a]▀[/][#d4a890]▀[/]   [#b47e68]▀[/][#c09480]▀[/][#c49880]▀[/][#cca48c]▀[/][#b07e68]▀[/][#a26a54]▀[/][#945844]▀[/]             
+banner_hero_image: ~/.hermes/skins/assets/hermes-olympus-cat.png
+banner_hero_cols: 36
+banner_hero_rows: 0
+banner_hero_offset_x: 4
+banner_hero_offset_y: 0
+
+banner_goodbye_image: ~/.hermes/skins/assets/hermes-olympus-sleeping-cat.png
+banner_goodbye_cols: 45
+# Hermes Olympus feline sound pack — wired into Kitty + Hermes CLI
+sounds:
+  enabled: true
+  welcome: ~/.hermes/skins/assets/sounds/olympus-welcome.wav
+  send: ~/.hermes/skins/assets/sounds/olympus-send.wav
+  # purr: "~/.hermes/skins/assets/sounds/olympus-purr.wav"  # off - uncomment to enable the thinking loop
+  done: ~/.hermes/skins/assets/sounds/olympus-done.wav
+  goodbye: ~/.hermes/skins/assets/sounds/olympus-sleep.wav
+  tab: ~/.hermes/skins/assets/sounds/olympus-tab.wav
+  interrupt: ~/.hermes/skins/assets/sounds/olympus-interrupt.wav
+  clear: ~/.hermes/skins/assets/sounds/olympus-clear.wav
+  help: ~/.hermes/skins/assets/sounds/olympus-help.wav
+  switch: ~/.hermes/skins/assets/sounds/olympus-switch.wav
+  session: ~/.hermes/skins/assets/sounds/olympus-session.wav
+  approve: ~/.hermes/skins/assets/sounds/olympus-approve.wav
+  deny: ~/.hermes/skins/assets/sounds/olympus-deny.wav
+  error: ~/.hermes/skins/assets/sounds/olympus-error.wav
+  empty: ~/.hermes/skins/assets/sounds/olympus-empty.wav
+  paste: ~/.hermes/skins/assets/sounds/olympus-paste.wav
+customCSS: |
+  ::selection { background: #FFD76A; color: #14110E; }
+  * { caret-color: #FFD76A; scrollbar-color: #4A361B transparent; scrollbar-width: thin; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb { background: #4A361B; border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+  *::-webkit-scrollbar-thumb:hover { background: #8C6A34; border: 2px solid transparent; background-clip: padding-box; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  .aui-error-card { border: 1px solid #FF6B8A; border-radius: 10px; }
+  :focus-visible { outline: 2px solid #FFD76A; outline-offset: 1px; }
+light_colors:
+  background: '#FFF6E8'
+  banner_border: '#C49A3F'
+  banner_title: '#895E0F'
+  banner_accent: '#A94462'
+  banner_dim: '#7D6240'
+  banner_text: '#46331C'
+  ui_accent: '#9C6E0E'
+  ui_primary: '#895E0F'
+  ui_text: '#46331C'
+  ui_label: '#0E716A'
+  ui_tool: '#845D08'
+  ui_thinking: '#6D4C9F'
+  ui_border: '#A67C2E'
+  ui_ok: '#2E7D32'
+  ui_error: '#BE123C'
+  ui_warn: '#B45309'
+  prompt: '#895E0F'
+  input_rule: '#B57E10'
+  response_border: '#C49A3F'
+  selection_bg: '#F0DDB8'
+  shell_dollar: '#B84A6B'
+  diff_added: '#2A732E'
+  diff_removed: '#BE123C'
+  diff_added_word: '#15803D'
+  diff_removed_word: '#E11D48'
+  syntax_string: '#835C0C'
+  syntax_number: '#0E716A'
+  syntax_keyword: '#A94462'
+  syntax_comment: '#796244'
+  status_bar_bg: '#F3E6CF'
+  status_bar_text: '#5C4718'
+  status_bar_strong: '#895E0F'
+  status_bar_dim: '#6F6045'
+  status_bar_good: '#2E7D32'
+  status_bar_warn: '#B45309'
+  status_bar_bad: '#B84A6B'
+  status_bar_critical: '#BE123C'
+  voice_status_bg: '#F3E6CF'
+  completion_menu_bg: '#FFF1DC'
+  completion_menu_current_bg: '#F0DDB8'
+  completion_menu_meta_bg: '#F7E8CE'
+  completion_menu_meta_current_bg: '#EAD3A4'
+  session_label: '#A94462'
+  session_border: '#C4A878'
+
